@@ -79,6 +79,7 @@ function AnimatedRouter() {
         <Route path="/" component={Home} />
         <Route path="/about/leadership" component={Leadership} />
         <Route path="/about/beliefs" component={Beliefs} />
+        <Route path="/about" component={About} />
         <Route path="/ministries" component={Ministries} />
         <Route path="/branches" component={Branches} />
         <Route path="/blog/:id" component={BlogPost} />

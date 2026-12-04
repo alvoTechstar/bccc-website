@@ -19,10 +19,18 @@ export const site = {
     address: "Nakuru, Mawanga Kwa Budaa, Nakuru County, Kenya",
   },
   services: [
-    { time: "8:30 AM", label: "First Service" },
-    { time: "10:30 AM", label: "Second Service" },
+    { time: "7:45 AM – 8:45 AM", label: "Youth Service (Sunday)" },
+    { time: "9:00 AM – 12:45 PM", label: "Main Service (Sunday)" },
+    { time: "5:45 AM – 6:45 AM", label: "Morning Prayer (Mon–Fri)" },
+    { time: "12:00 PM – 1:00 PM", label: "Midday Service (Daily)" },
+    { time: "5:00 PM – 6:00 PM", label: "Evening Prayer (Tue & Wed)" },
+    { time: "5:00 PM – 6:30 PM", label: "Thursday Service" },
+    { time: "10:00 PM – 3:00 AM", label: "Friday Kesha" },
   ],
 };
+
+export const givingPaybill = "7082367";
+export const givingAccount = "Tithe/Offering";
 
 /** The Dominion Summit sets the theme for the entire year — confirmed from the official poster. */
 export const summit = {
@@ -73,6 +81,8 @@ export const sermonVideos: { id: string; title: string; preacher?: string }[] = 
 
 export const bishopFacebook = "https://www.facebook.com/pstjb.tajeu";
 export const churchFacebook = "https://www.facebook.com/beautifulcourtschristianchurch";
+export const churchInstagram = "https://www.instagram.com/beautiful_courts_church";
+export const whatsappChannelUrl = "https://whatsapp.com/channel/0029VbB6PwbKgsNwMofSul1A";
 
 /**
  * Dedicated admin URL. Set VITE_ADMIN_HOST=admin.bccchurch.co.ke so the

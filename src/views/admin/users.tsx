@@ -155,7 +155,7 @@ export default function AdminUsers() {
         variants={staggerContainer}
         initial="initial"
         whileInView="animate"
-        viewport={{ once: true, margin: "-40px" }}
+        viewport={{ once: false, margin: "-40px" }}
         className="grid grid-cols-3 gap-3"
       >
         {[

@@ -64,7 +64,7 @@ export default function About() {
               <motion.div
                 initial={{ opacity: 0, scale: 0.94, x: 40 }}
                 whileInView={{ opacity: 1, scale: 1, x: 0 }}
-                viewport={{ once: true, margin: "-80px" }}
+                viewport={{ once: false, margin: "-80px" }}
                 transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
                 className="relative group"
               >
@@ -127,7 +127,7 @@ export default function About() {
             variants={staggerContainer}
             initial="initial"
             whileInView="animate"
-            viewport={{ once: true, margin: "-80px" }}
+            viewport={{ once: false, margin: "-80px" }}
             className="grid sm:grid-cols-2 lg:grid-cols-4 gap-5"
           >
             {coreValues.map((value, index) => (
@@ -171,7 +171,7 @@ export default function About() {
             variants={staggerContainer}
             initial="initial"
             whileInView="animate"
-            viewport={{ once: true, margin: "-80px" }}
+            viewport={{ once: false, margin: "-80px" }}
             className="grid md:grid-cols-3 gap-8"
           >
             {[
@@ -182,7 +182,7 @@ export default function About() {
               <motion.div key={stat.id} variants={staggerDir(i)}>
                 <Card className="bg-white/10 backdrop-blur border-white/20 text-center text-white card-hover" data-testid={`card-stat-${stat.id}`}>
                   <CardContent className="p-6">
-                    <div className="text-4xl font-bold text-accent mb-2 font-serif" data-testid={`text-stat-${stat.id}-number`}>
+                    <div className="text-3xl font-bold text-accent mb-2 font-serif" data-testid={`text-stat-${stat.id}-number`}>
                       <Counter to={stat.n} suffix={stat.s} />
                     </div>
                     <p className="text-gray-200" data-testid={`text-stat-${stat.id}-label`}>{stat.label}</p>

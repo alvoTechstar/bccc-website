@@ -27,8 +27,8 @@ export default function Giving() {
       icon: Smartphone,
       title: "M-Pesa (Recommended)",
       description: "Quick and secure mobile money transfer",
-      payBill: "522522",
-      account: "BCC CHURCH",
+      payBill: "7082367",
+      account: "Tithe/Offering",
       color: "bg-green-500",
       recommended: true,
       action: "mpesa" as const
@@ -112,7 +112,7 @@ export default function Giving() {
                 variants={staggerContainer}
                 initial="initial"
                 whileInView="animate"
-                viewport={{ once: true, margin: "-60px" }}
+                viewport={{ once: false, margin: "-60px" }}
                 className="space-y-6"
               >
                 <Reveal>
@@ -239,7 +239,7 @@ export default function Giving() {
                     <Heart className="mr-2" size={18} /> Give with M-Pesa
                   </Button>
                   <p className="relative mt-4 text-xs text-white/50">
-                    Prefer till or bank? The details are on the left.
+                    Prefer Paybill manually? Use Paybill 7082367, Account Tithe/Offering.
                   </p>
                 </article>
               </Reveal>
@@ -264,7 +264,7 @@ export default function Giving() {
               variants={staggerContainer}
               initial="initial"
               whileInView="animate"
-              viewport={{ once: true, margin: "-60px" }}
+              viewport={{ once: false, margin: "-60px" }}
               className="grid md:grid-cols-2 gap-8"
             >
               {givingTypes.map((type, index) => (
@@ -321,7 +321,7 @@ export default function Giving() {
               variants={staggerContainer}
               initial="initial"
               whileInView="animate"
-              viewport={{ once: true, margin: "-60px" }}
+              viewport={{ once: false, margin: "-60px" }}
               className="grid md:grid-cols-2 lg:grid-cols-4 gap-8"
             >
               {impactStats.map((stat, index) => (
@@ -337,7 +337,7 @@ export default function Giving() {
                       >
                         <stat.icon className="text-primary" size={28} />
                       </motion.div>
-                      <div className="text-4xl font-black gold-accent mb-1.5 font-serif" data-testid={`text-stat-number-${index}`}>
+                      <div className="text-3xl font-black gold-accent mb-1.5 font-serif" data-testid={`text-stat-number-${index}`}>
                         <Counter to={stat.number} suffix={stat.suffix} />
                       </div>
                       <p className="text-gray-200 text-[13px] font-semibold uppercase tracking-wider" data-testid={`text-stat-label-${index}`}>
@@ -357,7 +357,7 @@ export default function Giving() {
         <div className="container mx-auto px-4">
           <div className="max-w-4xl mx-auto text-center">
             <Reveal from="down">
-              <h2 className="text-4xl lg:text-5xl font-bold font-serif mb-8 text-primary">
+              <h2 className="text-3xl lg:text-4xl font-bold font-serif mb-5 text-primary">
                 Biblical <span className="gold-accent">Foundation</span>
               </h2>
             </Reveal>
@@ -369,7 +369,7 @@ export default function Giving() {
                   <motion.blockquote
                     initial={{ opacity: 0 }}
                     whileInView={{ opacity: 1 }}
-                    viewport={{ once: true }}
+                    viewport={{ once: false }}
                     transition={{ duration: 1 }}
                     className="text-2xl font-serif italic text-primary mb-6 leading-relaxed"
                   >

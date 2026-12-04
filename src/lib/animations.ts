@@ -3,46 +3,46 @@ import type { Variants } from "framer-motion";
 export const EASE_OUT = [0.22, 1, 0.36, 1] as const;
 export const EASE_SPRING = { type: "spring", stiffness: 120, damping: 18 } as const;
 
-const D = 0.7;
+const D = 0.55;
 
 /** Directional entrance variants — pick a different one per block so motion never repeats. */
 export const fromUp: Variants = {
-  initial: { opacity: 0, y: 44 },
+  initial: { opacity: 0, y: 28 },
   animate: { opacity: 1, y: 0, transition: { duration: D, ease: EASE_OUT } },
 };
 
 export const fromDown: Variants = {
-  initial: { opacity: 0, y: -44 },
+  initial: { opacity: 0, y: -28 },
   animate: { opacity: 1, y: 0, transition: { duration: D, ease: EASE_OUT } },
 };
 
 export const fromLeft: Variants = {
-  initial: { opacity: 0, x: -64 },
+  initial: { opacity: 0, x: -40 },
   animate: { opacity: 1, x: 0, transition: { duration: D, ease: EASE_OUT } },
 };
 
 export const fromRight: Variants = {
-  initial: { opacity: 0, x: 64 },
+  initial: { opacity: 0, x: 40 },
   animate: { opacity: 1, x: 0, transition: { duration: D, ease: EASE_OUT } },
 };
 
 export const fromScale: Variants = {
-  initial: { opacity: 0, scale: 0.9 },
+  initial: { opacity: 0, scale: 0.94 },
   animate: { opacity: 1, scale: 1, transition: { duration: D, ease: EASE_OUT } },
 };
 
 export const fromBlur: Variants = {
-  initial: { opacity: 0, scale: 1.04, filter: "blur(10px)" },
-  animate: { opacity: 1, scale: 1, filter: "blur(0px)", transition: { duration: 0.9, ease: EASE_OUT } },
+  initial: { opacity: 0, scale: 1.03, filter: "blur(8px)" },
+  animate: { opacity: 1, scale: 1, filter: "blur(0px)", transition: { duration: 0.7, ease: EASE_OUT } },
 };
 
 export const fromRotate: Variants = {
-  initial: { opacity: 0, y: 32, rotate: -2.5 },
+  initial: { opacity: 0, y: 24, rotate: -2 },
   animate: { opacity: 1, y: 0, rotate: 0, transition: { duration: D, ease: EASE_OUT } },
 };
 
 export const fromRotateR: Variants = {
-  initial: { opacity: 0, y: 32, rotate: 2.5 },
+  initial: { opacity: 0, y: 24, rotate: 2 },
   animate: { opacity: 1, y: 0, rotate: 0, transition: { duration: D, ease: EASE_OUT } },
 };
 
@@ -53,18 +53,18 @@ export const staggerContainer: Variants = {
 };
 
 export const staggerItem: Variants = {
-  initial: { opacity: 0, y: 28 },
-  animate: { opacity: 1, y: 0, transition: { duration: 0.6, ease: EASE_OUT } },
+  initial: { opacity: 0, y: 20 },
+  animate: { opacity: 1, y: 0, transition: { duration: 0.5, ease: EASE_OUT } },
 };
 
 export const staggerItemL: Variants = {
-  initial: { opacity: 0, x: -56 },
-  animate: { opacity: 1, x: 0, transition: { duration: 0.65, ease: EASE_OUT } },
+  initial: { opacity: 0, x: -36 },
+  animate: { opacity: 1, x: 0, transition: { duration: 0.5, ease: EASE_OUT } },
 };
 
 export const staggerItemR: Variants = {
-  initial: { opacity: 0, x: 56 },
-  animate: { opacity: 1, x: 0, transition: { duration: 0.65, ease: EASE_OUT } },
+  initial: { opacity: 0, x: 36 },
+  animate: { opacity: 1, x: 0, transition: { duration: 0.5, ease: EASE_OUT } },
 };
 
 /** Cycle L/R/up/scale across grid children: index % 4. */

@@ -37,7 +37,7 @@ export default function Ministries() {
       description: "Leading the congregation in powerful worship experiences through music, song, and spiritual expression that connects hearts to God. Our worship team creates an atmosphere where believers can encounter God's presence through contemporary and traditional worship styles.",
       color: "bg-blue-500",
       leader: "Worship Team",
-      meetingTime: "Sunday 8:30 AM",
+      meetingTime: "Sunday 9:00 AM",
       contact: "worship@bccchurch.co.ke"
     },
     {
@@ -55,7 +55,7 @@ export default function Ministries() {
       description: "Empowering young people with strong biblical foundations, leadership skills, and opportunities for spiritual and personal growth. We focus on mentorship, discipleship, and creating a safe space for youth to explore their faith.",
       color: "bg-green-500",
       leader: "Pastor Samuel Kirui",
-      meetingTime: "Saturday 2:00 PM",
+      meetingTime: "Sunday 7:45 AM",
       contact: "youth@bccchurch.co.ke"
     },
     {
@@ -109,7 +109,7 @@ export default function Ministries() {
       description: "Interceding for the church, community, and nation through organized prayer meetings, prayer chains, and spiritual warfare. We believe in the power of prayer to transform lives and circumstances.",
       color: "bg-teal-500",
       leader: "Prayer Warriors",
-      meetingTime: "Friday 7:00 PM",
+      meetingTime: "Fri 10:00 PM - 3:00 AM",
       contact: "prayer@bccchurch.co.ke"
     },
     {
@@ -143,7 +143,7 @@ export default function Ministries() {
             variants={staggerContainer}
             initial="initial"
             whileInView="animate"
-            viewport={{ once: true, margin: "-60px" }}
+            viewport={{ once: false, margin: "-60px" }}
             className="grid md:grid-cols-2 lg:grid-cols-3 gap-5"
           >
             {ministries.map((ministry, index) => (
@@ -196,7 +196,7 @@ export default function Ministries() {
         <div className="container mx-auto px-4 text-center">
           <div className="max-w-4xl mx-auto">
             <Reveal>
-              <h2 className="text-4xl lg:text-5xl font-bold font-serif mb-6 text-primary">
+              <h2 className="text-3xl lg:text-4xl font-bold font-serif mb-5 text-primary">
                 Ready to <span className="gold-accent">Get Involved?</span>
               </h2>
             </Reveal>

@@ -25,8 +25,11 @@ type RevealProps = {
   once?: boolean;
 };
 
-/** Scroll-triggered entrance from ANY direction — vary `from` per block. */
-export function Reveal({ children, delay = 0, from = "up", y, className, once = true }: RevealProps) {
+/**
+ * Scroll-triggered entrance from ANY direction — reverses when scrolled
+ * back up (once=false default) so motion plays in both directions.
+ */
+export function Reveal({ children, delay = 0, from = "up", y, className, once = false }: RevealProps) {
   const o = OFFSETS[from];
   const iy = y ?? o.y;
   return (
@@ -34,11 +37,59 @@ export function Reveal({ children, delay = 0, from = "up", y, className, once = 
       className={className}
       initial={{ opacity: 0, x: o.x, y: iy, scale: o.scale, filter: o.blur, rotate: o.rotate }}
       whileInView={{ opacity: 1, x: 0, y: 0, scale: 1, filter: "blur(0px)", rotate: 0 }}
-      viewport={{ once, margin: "-70px" }}
-      transition={{ duration: 0.75, delay, ease: EASE_OUT }}
+      viewport={{ once, margin: "-70px", amount: 0.3 }}
+      transition={{ duration: 0.6, delay, ease: EASE_OUT }}
     >
       {children}
     </motion.div>
+  );
+}
+
+/**
+ * Word-by-word text entrance — splits text into words that rise + fade
+ * with a stagger, and reverses on scroll back (once=false).
+ */
+export function TextReveal({
+  text,
+  delay = 0,
+  className,
+  once = false,
+  as: Tag = "span",
+}: {
+  text: string;
+  delay?: number;
+  className?: string;
+  once?: boolean;
+  as?: "span" | "p" | "h1" | "h2" | "h3";
+}) {
+  const words = text.split(" ");
+  const MotionTag = (motion as any)[Tag] ?? motion.span;
+  return (
+    <MotionTag
+      className={className}
+      initial="initial"
+      whileInView="animate"
+      viewport={{ once, margin: "-60px", amount: 0.4 }}
+      variants={{
+        initial: {},
+        animate: { transition: { staggerChildren: 0.035, delayChildren: delay } },
+      }}
+      aria-label={text}
+    >
+      {words.map((w, i) => (
+        <motion.span
+          key={i}
+          className="inline-block"
+          variants={{
+            initial: { opacity: 0, y: 14, filter: "blur(4px)" },
+            animate: { opacity: 1, y: 0, filter: "blur(0px)", transition: { duration: 0.45, ease: EASE_OUT } },
+          }}
+        >
+          {w}
+          {i < words.length - 1 ? " " : ""}
+        </motion.span>
+      ))}
+    </MotionTag>
   );
 }
 
@@ -67,9 +118,12 @@ export function SectionHeading({
         <h2 className="display-section mt-5 text-primary">{title}</h2>
       </Reveal>
       {description && (
-        <Reveal from={from === "left" ? "right" : "left"} delay={0.16}>
-          <p className="mt-4 text-lg text-muted-foreground max-w-3xl leading-relaxed mx-auto">{description}</p>
-        </Reveal>
+        <TextReveal
+          as="p"
+          text={description}
+          delay={0.16}
+          className="mt-3 text-base text-muted-foreground max-w-2xl leading-relaxed mx-auto"
+        />
       )}
     </div>
   );

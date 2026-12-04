@@ -46,7 +46,7 @@ export default function Leadership() {
             <motion.div
               initial={{ opacity: 0, x: -64 }}
               whileInView={{ opacity: 1, x: 0 }}
-              viewport={{ once: true, margin: "-80px" }}
+              viewport={{ once: false, margin: "-80px" }}
               transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
               className="relative"
             >
@@ -128,7 +128,7 @@ export default function Leadership() {
             variants={staggerContainer}
             initial="initial"
             whileInView="animate"
-            viewport={{ once: true, margin: "-60px" }}
+            viewport={{ once: false, margin: "-60px" }}
             className="grid md:grid-cols-3 gap-5"
           >
             {pastors.map((p, i) => (

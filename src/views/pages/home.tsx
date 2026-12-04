@@ -14,7 +14,8 @@ import { useQuery } from "@tanstack/react-query";
 import { Link } from "wouter";
 import { ArrowRight, ArrowUpRight, Heart, Globe } from "lucide-react";
 import type { BlogPost } from "@/lib/schemas";
-import { api, Endpoints, resolveUploadUrl } from "@/lib/api";
+import { api, Endpoints } from "@/lib/api";
+import { PostImage } from "@/components/blog/blog-image";
 import { Reveal, Counter } from "@/components/motion/reveal";
 import { staggerContainer, staggerDir } from "@/lib/animations";
 import { fallbackPhotos, photos, photoProps } from "@/lib/site";
@@ -24,7 +25,7 @@ const ministries = [
     title: "Praise & Worship",
     description: "Spirit-filled worship that ushers you into God's presence.",
     img: "https://images.unsplash.com/photo-1470225620780-dba8ba36b745?ixlib=rb-4.0.3&auto=format&fit=crop&w=900&q=80",
-    tag: "Sundays 8:30 AM",
+    tag: "Sundays 9:00 AM",
   },
   {
     title: "Media Ministry",
@@ -36,7 +37,7 @@ const ministries = [
     title: "Youth Ministry",
     description: "Bold faith, real friendships, and purpose for the next generation.",
     img: "https://images.unsplash.com/photo-1529156069898-49953e39b3ac?ixlib=rb-4.0.3&auto=format&fit=crop&w=900&q=80",
-    tag: "Saturdays 2 PM",
+    tag: "Sundays 7:45 AM",
   },
   {
     title: "Outreach",
@@ -83,7 +84,7 @@ export default function Home() {
             variants={staggerContainer}
             initial="initial"
             whileInView="animate"
-            viewport={{ once: true, margin: "-60px" }}
+            viewport={{ once: false, margin: "-60px" }}
             className="grid sm:grid-cols-2 lg:grid-cols-4 gap-5"
           >
             {ministries.map((m, index) => (
@@ -131,7 +132,7 @@ export default function Home() {
             variants={staggerContainer}
             initial="initial"
             whileInView="animate"
-            viewport={{ once: true, margin: "-60px" }}
+            viewport={{ once: false, margin: "-60px" }}
             className="grid grid-cols-2 lg:grid-cols-4 gap-6 text-center"
           >
             {[
@@ -141,7 +142,7 @@ export default function Home() {
               { value: 15, suffix: "k+", label: "Lives touched" },
             ].map((s, i) => (
               <motion.div key={s.label} variants={staggerDir(i)} className="rounded-3xl border border-white/15 bg-white/[0.06] backdrop-blur px-4 py-8">
-                <p className="font-serif text-5xl lg:text-6xl font-black gold-accent">
+                <p className="font-serif text-4xl lg:text-5xl font-black gold-accent">
                   <Counter to={s.value} suffix={s.suffix} />
                 </p>
                 <p className="mt-2 text-xs font-bold uppercase tracking-[0.25em] text-white/70">{s.label}</p>
@@ -192,7 +193,7 @@ export default function Home() {
               variants={staggerContainer}
               initial="initial"
               whileInView="animate"
-              viewport={{ once: true, margin: "-60px" }}
+              viewport={{ once: false, margin: "-60px" }}
               className="grid md:grid-cols-3 gap-5"
             >
               {blogPosts.slice(0, 3).map((post, i) => (
@@ -202,13 +203,20 @@ export default function Home() {
                   className={`media-card group ${i === 0 ? "md:col-span-2 h-[380px]" : "h-[380px]"}`}
                   data-testid={`card-blog-post-${post.id}`}
                 >
-                  <img
-                    src={resolveUploadUrl(post.images?.[0] ?? post.imageUrl) || 'https://images.unsplash.com/photo-1559027615-cd4628902d4a?ixlib=rb-4.0.3&auto=format&fit=crop&w=1000&q=80'}
-                    alt={post.title}
-                    loading="lazy"
-                    className="absolute inset-0 h-full w-full object-cover"
-                    data-testid={`img-blog-post-${post.id}`}
-                  />
+                <PostImage
+                  post={post}
+                  fallback="https://images.unsplash.com/photo-1559027615-cd4628902d4a?ixlib=rb-4.0.3&auto=format&fit=crop&w=1000&q=80"
+                  alt={post.title}
+                  loading="lazy"
+                  className="absolute inset-0 h-full w-full object-cover"
+                  testId={`img-blog-post-${post.id}`}
+                />
+                <Link
+                  href={`/blog/${post.id}`}
+                  aria-label={post.title}
+                  className="absolute inset-0 z-[1]"
+                  data-testid={`link-blog-post-${post.id}`}
+                />
                   <span className="absolute left-5 top-5 z-[2]">
                     <Badge className="bg-accent text-primary border-0 font-black uppercase tracking-widest text-[11px]" data-testid={`badge-blog-category-${post.id}`}>
                       {post.category}
@@ -221,6 +229,9 @@ export default function Home() {
                     <p className="text-white/70 text-sm line-clamp-2" data-testid={`text-blog-excerpt-${post.id}`}>
                       {post.excerpt}
                     </p>
+                    <span className="mt-2 inline-flex items-center gap-1 text-[13px] font-black text-accent">
+                      Read story <ArrowRight size={14} />
+                    </span>
                   </div>
                 </motion.article>
               ))}
@@ -261,7 +272,7 @@ export default function Home() {
             <Reveal from="right" delay={0.1}>
               <p className="mt-5 text-lg text-white/75 leading-relaxed max-w-xl">
                 Experience the love of Christ and become part of a community that cares.
-                Sundays 8:30 & 10:30 — in person and online.
+                Sundays Youth 7:45 AM · Main 9:00 AM — in person and online.
               </p>
             </Reveal>
             <Reveal from="up" delay={0.18}>

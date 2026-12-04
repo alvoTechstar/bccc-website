@@ -40,7 +40,7 @@ export default function AdminSubscribers() {
         variants={staggerContainer}
         initial="initial"
         whileInView="animate"
-        viewport={{ once: true, margin: "-40px" }}
+        viewport={{ once: false, margin: "-40px" }}
         className="grid grid-cols-2 gap-3"
       >
         {[

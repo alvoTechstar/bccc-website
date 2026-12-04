@@ -73,7 +73,7 @@ export default function AdminPosts() {
         variants={staggerContainer}
         initial="initial"
         whileInView="animate"
-        viewport={{ once: true, margin: "-40px" }}
+        viewport={{ once: false, margin: "-40px" }}
         className="grid grid-cols-3 gap-3"
       >
         {[
@@ -130,7 +130,7 @@ export default function AdminPosts() {
           variants={staggerContainer}
           initial="initial"
           whileInView="animate"
-          viewport={{ once: true, margin: "-40px" }}
+          viewport={{ once: false, margin: "-40px" }}
           className="grid gap-4 md:grid-cols-2"
         >
           {posts.map((p, i) => (

@@ -3,7 +3,7 @@ import { motion } from "framer-motion";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import ContactForm from "@/components/contact/contact-form";
-import { churchFacebook, mapsEmbed, youtubeChannelUrl } from "@/lib/site";
+import { churchFacebook, churchInstagram, mapsEmbed, whatsappChannelUrl, youtubeChannelUrl } from "@/lib/site";
 import { DirectionsModal, type Destination } from "@/components/map/directions-modal";
 import {
   MapPin,
@@ -50,11 +50,13 @@ export default function Contact() {
   ];
 
   const serviceTimes = [
-    { day: "First Service (Sun)", time: "8:30 AM", type: "Worship" },
-    { day: "Second Service (Sun)", time: "10:30 AM", type: "Worship" },
-    { day: "Wednesday Bible Study", time: "6:00 PM - 8:00 PM", type: "Teaching" },
-    { day: "Friday Prayer Night", time: "7:00 PM - 9:00 PM", type: "Prayer" },
-    { day: "Saturday Youth Service", time: "2:00 PM - 5:00 PM", type: "Youth" }
+    { day: "Youth Service (Sun)", time: "7:45 AM - 8:45 AM", type: "Youth" },
+    { day: "Main Service (Sun)", time: "9:00 AM - 12:45 PM", type: "Worship" },
+    { day: "Morning Prayer (Mon–Fri)", time: "5:45 AM - 6:45 AM", type: "Prayer" },
+    { day: "Midday Service (Daily)", time: "12:00 PM - 1:00 PM", type: "Prayer" },
+    { day: "Evening Prayer (Tue & Wed)", time: "5:00 PM - 6:00 PM", type: "Prayer" },
+    { day: "Thursday Service", time: "5:00 PM - 6:30 PM", type: "Word" },
+    { day: "Friday Kesha", time: "10:00 PM - 3:00 AM", type: "Prayer" }
   ];
 
   const quickActions = [
@@ -106,7 +108,7 @@ export default function Contact() {
                 variants={staggerContainer}
                 initial="initial"
                 whileInView="animate"
-                viewport={{ once: true, margin: "-60px" }}
+                viewport={{ once: false, margin: "-60px" }}
                 className="space-y-5"
               >
                 {/* Headquarters Contact */}
@@ -198,6 +200,25 @@ export default function Contact() {
                         <span className="truncate">Facebook</span>
                       </motion.a>
                       <motion.a
+                        href={churchInstagram}
+                        target="_blank"
+                        rel="noreferrer"
+                        whileHover={{ scale: 1.06, y: -3 }}
+                        whileTap={{ scale: 0.94 }}
+                        className="flex flex-1 items-center justify-center gap-2.5 rounded-2xl bg-gradient-to-tr from-[#F58529] via-[#DD2A7B] to-[#8134AF] px-5 py-3.5 font-bold text-white shadow-lg min-w-0"
+                        data-testid="link-social-instagram"
+                        aria-label="Instagram"
+                      >
+                        <svg className="w-5 h-5 shrink-0" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
+                          <rect x="2" y="2" width="20" height="20" rx="5" ry="5" />
+                          <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />
+                          <line x1="17.5" y1="6.5" x2="17.51" y2="6.5" />
+                        </svg>
+                        <span className="truncate">Instagram</span>
+                      </motion.a>
+                    </div>
+                    <div className="relative flex flex-col min-[420px]:flex-row gap-3 mt-3">
+                      <motion.a
                         href={youtubeChannelUrl}
                         target="_blank"
                         rel="noreferrer"
@@ -211,6 +232,21 @@ export default function Contact() {
                           <path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/>
                         </svg>
                         <span className="truncate">YouTube</span>
+                      </motion.a>
+                      <motion.a
+                        href={whatsappChannelUrl}
+                        target="_blank"
+                        rel="noreferrer"
+                        whileHover={{ scale: 1.06, y: -3 }}
+                        whileTap={{ scale: 0.94 }}
+                        className="flex flex-1 items-center justify-center gap-2.5 rounded-2xl bg-[#25D366] px-5 py-3.5 font-bold text-white shadow-lg min-w-0"
+                        data-testid="link-social-whatsapp"
+                        aria-label="WhatsApp Channel"
+                      >
+                        <svg className="w-5 h-5 shrink-0" fill="currentColor" viewBox="0 0 24 24">
+                          <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 0 1 2.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 0 0 5.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 0 0-3.48-8.413Z"/>
+                        </svg>
+                        <span className="truncate">WhatsApp</span>
                       </motion.a>
                     </div>
                   </article>
@@ -235,7 +271,7 @@ export default function Contact() {
               variants={staggerContainer}
               initial="initial"
               whileInView="animate"
-              viewport={{ once: true, margin: "-60px" }}
+              viewport={{ once: false, margin: "-60px" }}
               className="grid md:grid-cols-2 lg:grid-cols-4 gap-6"
             >
               {quickActions.map((action, index) => (
@@ -342,7 +378,7 @@ export default function Contact() {
         <div className="relative container mx-auto px-4 text-center">
           <div className="max-w-4xl mx-auto">
             <Reveal from="rotate-l">
-              <h2 className="text-4xl lg:text-5xl font-bold font-serif mb-6 text-white">
+              <h2 className="text-3xl lg:text-4xl font-bold font-serif mb-5 text-white">
                 Ready to <span className="gold-accent">Connect?</span>
               </h2>
             </Reveal>

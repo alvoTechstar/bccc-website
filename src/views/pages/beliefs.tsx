@@ -76,7 +76,7 @@ export default function Beliefs() {
             variants={staggerContainer}
             initial="initial"
             whileInView="animate"
-            viewport={{ once: true, margin: "-60px" }}
+            viewport={{ once: false, margin: "-60px" }}
             className="grid sm:grid-cols-2 lg:grid-cols-4 gap-5"
           >
             {beliefs.map((b, i) => (

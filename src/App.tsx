@@ -1,5 +1,5 @@
 import { Switch, Route, Redirect, useLocation } from "wouter";
-import { AnimatePresence, motion } from "framer-motion";
+import { motion } from "framer-motion";
 import { queryClient } from "./lib/queryClient";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { Toaster } from "./components/ui/toaster";
@@ -12,6 +12,7 @@ import Beliefs from "./views/pages/beliefs";
 import Ministries from "./views/pages/ministries";
 import Branches from "./views/pages/branches";
 import Blog from "./views/pages/blog";
+import BlogPost from "./views/pages/blog-post";
 import Sermons from "./views/pages/sermons";
 import Events from "./views/pages/events";
 import Giving from "./views/pages/giving";
@@ -64,31 +65,31 @@ function AnimatedRouter() {
   if (!hostAllowedPublic) {
     return <Redirect to="/admin/login" />;
   }
+  // NOTE: intentionally no AnimatePresence/exit here. Exit animations kept
+  // a stale invisible copy of the previous page mounted (big blank gap),
+  // so pages swap instantly and animate in on mount instead.
   return (
-    <AnimatePresence mode="wait">
-      <motion.div
-        key={location}
-        initial={{ opacity: 0, y: 18 }}
-        animate={{ opacity: 1, y: 0 }}
-        exit={{ opacity: 0, y: -12 }}
-        transition={{ duration: 0.35, ease: EASE_OUT }}
-      >
-        <Switch>
-          <Route path="/" component={Home} />
-          <Route path="/about/leadership" component={Leadership} />
-          <Route path="/about/beliefs" component={Beliefs} />
-          <Route path="/about" component={About} />
-          <Route path="/ministries" component={Ministries} />
-          <Route path="/branches" component={Branches} />
-          <Route path="/blog" component={Blog} />
-          <Route path="/sermons" component={Sermons} />
-          <Route path="/events" component={Events} />
-          <Route path="/giving" component={Giving} />
-          <Route path="/contact" component={Contact} />
-          <Route component={NotFound} />
-        </Switch>
-      </motion.div>
-    </AnimatePresence>
+    <motion.div
+      key={location}
+      initial={{ opacity: 0, y: 18 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.35, ease: EASE_OUT }}
+    >
+      <Switch>
+        <Route path="/" component={Home} />
+        <Route path="/about/leadership" component={Leadership} />
+        <Route path="/about/beliefs" component={Beliefs} />
+        <Route path="/ministries" component={Ministries} />
+        <Route path="/branches" component={Branches} />
+        <Route path="/blog/:id" component={BlogPost} />
+        <Route path="/blog" component={Blog} />
+        <Route path="/sermons" component={Sermons} />
+        <Route path="/events" component={Events} />
+        <Route path="/giving" component={Giving} />
+        <Route path="/contact" component={Contact} />
+        <Route component={NotFound} />
+      </Switch>
+    </motion.div>
   );
 }
 

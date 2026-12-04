@@ -23,10 +23,13 @@ export default function Branches() {
       phone: "+254 720 123 456",
       email: "headquarters@bccchurch.co.ke",
       services: [
-        { day: "Sunday", time: "8:30 AM", type: "First Service" },
-        { day: "Sunday", time: "10:30 AM", type: "Second Service" },
-        { day: "Wednesday", time: "6:00 PM - 8:00 PM", type: "Bible Study" },
-        { day: "Friday", time: "7:00 PM - 9:00 PM", type: "Prayer Night" }
+        { day: "Sunday", time: "7:45 AM - 8:45 AM", type: "Youth Service" },
+        { day: "Sunday", time: "9:00 AM - 12:45 PM", type: "Main Service" },
+        { day: "Monday – Friday", time: "5:45 AM - 6:45 AM", type: "Morning Prayer" },
+        { day: "Daily", time: "12:00 PM - 1:00 PM", type: "Midday Service" },
+        { day: "Tue & Wed", time: "5:00 PM - 6:00 PM", type: "Evening Prayer" },
+        { day: "Thursday", time: "5:00 PM - 6:30 PM", type: "Thursday Service" },
+        { day: "Friday", time: "10:00 PM - 3:00 AM", type: "Kesha" }
       ],
       description: "Our main headquarters serves as the mother church, providing spiritual leadership and oversight to all branch churches across Kenya.",
       image: photos.congregation,
@@ -218,7 +221,7 @@ export default function Branches() {
             variants={staggerContainer}
             initial="initial"
             whileInView="animate"
-            viewport={{ once: true, margin: "-60px" }}
+            viewport={{ once: false, margin: "-60px" }}
               className="grid md:grid-cols-4 gap-8 text-center"
             >
             {[
@@ -228,7 +231,7 @@ export default function Branches() {
               { n: 8, s: "", label: "Pastoral Leaders", id: "leaders" },
             ].map((stat, i) => (
               <motion.div key={stat.id} variants={staggerDir(i)}>
-                <div className="text-4xl font-bold text-accent mb-2 font-serif" data-testid={`text-stat-${stat.id}`}>
+                <div className="text-3xl font-bold text-accent mb-2 font-serif" data-testid={`text-stat-${stat.id}`}>
                   <Counter to={stat.n} suffix={stat.s} />
                 </div>
                 <p className="text-muted-foreground">{stat.label}</p>
@@ -251,7 +254,7 @@ export default function Branches() {
             variants={staggerContainer}
             initial="initial"
             whileInView="animate"
-            viewport={{ once: true, margin: "-60px" }}
+            viewport={{ once: false, margin: "-60px" }}
             className="grid lg:grid-cols-2 gap-12"
           >
             {nakuruBranches.map((branch, index) => renderBranchCard(branch, index, "nakuru"))}
@@ -272,7 +275,7 @@ export default function Branches() {
             variants={staggerContainer}
             initial="initial"
             whileInView="animate"
-            viewport={{ once: true, margin: "-60px" }}
+            viewport={{ once: false, margin: "-60px" }}
             className="grid lg:grid-cols-2 gap-12 mb-16"
           >
             {narokBranches.map((branch, index) => renderBranchCard(branch, index, "narok"))}
@@ -295,7 +298,7 @@ export default function Branches() {
                   variants={staggerContainer}
                   initial="initial"
                   whileInView="animate"
-                  viewport={{ once: true, margin: "-60px" }}
+                  viewport={{ once: false, margin: "-60px" }}
                   className="grid md:grid-cols-2 lg:grid-cols-3 gap-6"
                 >
                   {smallerBranches.map((branch, index) => (
@@ -343,7 +346,7 @@ export default function Branches() {
         <div className="relative container mx-auto px-4 text-center">
           <div className="max-w-4xl mx-auto">
             <Reveal>
-              <h2 className="text-4xl lg:text-5xl font-bold font-serif mb-6 text-white">
+              <h2 className="text-3xl lg:text-4xl font-bold font-serif mb-5 text-white">
                 Visit <span className="gold-accent">Any Branch</span>
               </h2>
             </Reveal>

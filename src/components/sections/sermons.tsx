@@ -54,7 +54,7 @@ export default function Sermons() {
           variants={staggerContainer}
           initial="initial"
           whileInView="animate"
-          viewport={{ once: true, margin: "-60px" }}
+          viewport={{ once: false, margin: "-60px" }}
           className="grid md:grid-cols-3 gap-5"
         >
           {sermons.map((s, i) => (

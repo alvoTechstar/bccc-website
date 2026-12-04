@@ -11,7 +11,7 @@ export default function VisionLeader() {
       <div className="container mx-auto px-4">
         <div className="max-w-4xl mx-auto text-center mb-16">
           <Reveal>
-            <h2 className="text-4xl lg:text-5xl font-bold font-serif mb-8 text-primary">
+            <h2 className="text-3xl lg:text-4xl font-bold font-serif mb-5 text-primary">
               Our <span className="gold-accent">Visionary Leader</span>
             </h2>
           </Reveal>
@@ -24,7 +24,7 @@ export default function VisionLeader() {
                   <motion.img
                     initial={{ opacity: 0, scale: 0.85 }}
                     whileInView={{ opacity: 1, scale: 1 }}
-                    viewport={{ once: true, margin: "-80px" }}
+                    viewport={{ once: false, margin: "-80px" }}
                     transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
                     whileHover={{ scale: 1.04, rotate: 1 }}
                     {...photoProps(photos.bishop, fallbackPhotos.bishop, "Bishop JB Tajeu - Founder")}

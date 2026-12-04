@@ -28,7 +28,7 @@ export default function Summit() {
           <motion.figure
             initial={{ opacity: 0 }}
             whileInView={{ opacity: 1 }}
-            viewport={{ once: true, margin: "-80px" }}
+            viewport={{ once: false, margin: "-80px" }}
             transition={{ duration: 0.7 }}
             className="relative"
           >
@@ -67,7 +67,7 @@ export default function Summit() {
             <p className="text-xs font-black uppercase tracking-[0.3em] text-accent">
               Confirmed {summit.year} theme
             </p>
-            <p className="mt-2 font-serif text-5xl lg:text-6xl font-black gold-accent uppercase leading-[1.02]">
+            <p className="mt-2 font-serif text-4xl lg:text-5xl font-black gold-accent uppercase leading-[1.02]">
               Growing <span className="text-white">and</span> Prevailing
             </p>
             <p className="mt-2 text-xs font-bold uppercase tracking-[0.3em] text-white/60">
@@ -184,7 +184,7 @@ export default function Summit() {
               variants={staggerContainer}
               initial="initial"
               whileInView="animate"
-              viewport={{ once: true, margin: "-60px" }}
+              viewport={{ once: false, margin: "-60px" }}
               className="mt-6 grid sm:grid-cols-3 gap-3"
             >
               {ascend.sessions.map((s, i) => (

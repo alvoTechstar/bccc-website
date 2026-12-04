@@ -36,7 +36,7 @@ export default function MissionVision() {
           <motion.article
             initial={{ opacity: 0, x: -64, rotate: -1.5 }}
             whileInView={{ opacity: 1, x: 0, rotate: 0 }}
-            viewport={{ once: true, margin: "-80px" }}
+            viewport={{ once: false, margin: "-80px" }}
             transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
             className="media-card group min-h-[480px]"
           >
@@ -51,7 +51,7 @@ export default function MissionVision() {
             </span>
             <div className="media-card-body p-7 lg:p-9">
               <p className="eyebrow text-accent mb-3">Our mission — today</p>
-              <h3 className="font-serif text-3xl lg:text-4xl font-bold text-white leading-tight mb-3" data-testid="text-mission-title">
+              <h3 className="font-serif text-2xl lg:text-3xl font-bold text-white leading-tight mb-3" data-testid="text-mission-title">
                 To win souls and disciple nations into dominion.
               </h3>
               <p className="text-white/75 leading-relaxed max-w-lg" data-testid="text-mission-content">
@@ -68,7 +68,7 @@ export default function MissionVision() {
           <motion.article
             initial={{ opacity: 0, x: 64, rotate: 1.5 }}
             whileInView={{ opacity: 1, x: 0, rotate: 0 }}
-            viewport={{ once: true, margin: "-80px" }}
+            viewport={{ once: false, margin: "-80px" }}
             transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
             className="bento gold-surface p-7 lg:p-9 min-h-[480px] flex flex-col justify-between group overflow-hidden"
           >
@@ -81,7 +81,7 @@ export default function MissionVision() {
             </div>
             <div className="relative">
               <p className="eyebrow text-primary/70 mb-3">Our vision — tomorrow</p>
-              <h3 className="font-serif text-3xl lg:text-4xl font-bold text-primary leading-tight mb-3" data-testid="text-vision-title">
+              <h3 className="font-serif text-2xl lg:text-3xl font-bold text-primary leading-tight mb-3" data-testid="text-vision-title">
                 A generation walking in dominion.
               </h3>
               <p className="text-primary/75 leading-relaxed max-w-lg" data-testid="text-vision-content">

@@ -38,7 +38,7 @@ export default function Hero() {
   const contentY = useTransform(scrollYProgress, [0, 1], [0, 80]);
 
   return (
-    <section ref={ref} className="relative overflow-hidden bg-primary min-h-[100svh] flex flex-col">
+    <section ref={ref} className="relative overflow-hidden bg-primary min-h-[82svh] flex flex-col">
       {/* Full-bleed worship backdrop */}
       <motion.div style={{ y: bgY, scale: bgScale }} className="absolute inset-0" aria-hidden>
         <img
@@ -94,7 +94,7 @@ export default function Hero() {
         initial="initial"
         animate="animate"
         style={{ y: contentY }}
-        className="relative z-10 container mx-auto px-4 flex-1 flex flex-col justify-center py-16 lg:py-24 max-w-6xl"
+        className="relative z-10 container mx-auto px-4 flex-1 flex flex-col justify-center py-10 lg:py-14 max-w-6xl"
       >
         <motion.p variants={item} className="eyebrow text-accent mb-6">
           Beautiful Courts Christian Church
@@ -106,7 +106,7 @@ export default function Hero() {
           <span className="block text-white/90">across Kenya.</span>
         </motion.h1>
 
-        <motion.p variants={item} className="mt-6 max-w-2xl text-lg lg:text-xl text-primary-foreground/80 leading-relaxed">
+        <motion.p variants={item} className="mt-5 max-w-2xl text-base lg:text-lg text-primary-foreground/80 leading-relaxed">
           A church for people who want to live out their God-given purpose — in faith,
           family, business, and beyond. Come as you are. Leave transformed.
         </motion.p>
@@ -143,16 +143,16 @@ export default function Hero() {
           </Link>
         </motion.div>
 
-        <motion.div variants={item} className="mt-12 flex flex-wrap gap-3">
+        <motion.div variants={item} className="mt-7 flex flex-wrap gap-3">
           {[
-            { time: "8:30 AM", label: "First Service" },
-            { time: "10:30 AM", label: "Second Service" },
+            { time: "7:45 AM", label: "Youth Service" },
+            { time: "9:00 AM", label: "Main Service" },
           ].map((s) => (
             <div
               key={s.time}
-              className="glass-pill rounded-2xl px-5 py-3 flex items-baseline gap-3"
+              className="glass-pill rounded-2xl px-4 py-2.5 flex items-baseline gap-3"
             >
-              <span className="text-xl font-black text-white font-serif">{s.time}</span>
+              <span className="text-lg font-black text-white font-serif">{s.time}</span>
               <span className="text-xs font-semibold uppercase tracking-widest text-white/70">{s.label}</span>
             </div>
           ))}

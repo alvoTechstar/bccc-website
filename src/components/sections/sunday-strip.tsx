@@ -53,7 +53,7 @@ export default function SundayStrip() {
           variants={staggerContainer}
           initial="initial"
           whileInView="animate"
-          viewport={{ once: true, margin: "-60px" }}
+          viewport={{ once: false, margin: "-60px" }}
           className="grid md:grid-cols-3 gap-5"
         >
           {cards.map((c, i) => (
@@ -61,7 +61,7 @@ export default function SundayStrip() {
               <img src={c.img} alt={c.title} loading="lazy" className="absolute inset-0 h-full w-full object-cover" />
               <div className="media-card-body p-7">
                 <p className="eyebrow text-accent mb-3">{c.kicker}</p>
-                <h3 className="font-serif text-3xl font-bold text-white leading-tight mb-2">{c.title}</h3>
+                <h3 className="font-serif text-2xl font-bold text-white leading-tight mb-2">{c.title}</h3>
                 <p className="text-white/75 text-[15px] leading-relaxed max-w-sm">{c.text}</p>
               </div>
             </motion.article>
@@ -80,7 +80,7 @@ export default function SundayStrip() {
               </div>
             </div>
             <div className="flex items-center gap-5 text-white/85 text-sm font-medium">
-              <span className="inline-flex items-center gap-1.5"><Clock size={16} className="text-accent" /> 8:30 & 10:30</span>
+              <span className="inline-flex items-center gap-1.5"><Clock size={16} className="text-accent" /> Youth 7:45 · Main 9:00</span>
               <span className="hidden sm:inline-flex items-center gap-1.5"><MapPin size={16} className="text-accent" /> Northern Bypass style welcome</span>
             </div>
           </div>

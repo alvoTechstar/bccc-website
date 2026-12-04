@@ -8,7 +8,7 @@ import { cn } from "@/lib/utils";
 const faqs = [
   {
     q: "What time are the Sunday services?",
-    a: "Two services every Sunday — 8:30 AM and 10:30 AM. Each runs about two hours with worship, the Word, and community.",
+    a: "Sundays: Youth Service 7:45 – 8:45 AM, Main Service 9:00 AM – 12:45 PM. Weekdays: Morning Prayer 5:45 – 6:45 AM (Mon–Fri), Midday Service 12:00 – 1:00 PM daily, Evening Prayer Tue & Wed 5:00 – 6:00 PM, Thursday Service 5:00 – 6:30 PM, and Friday Kesha 10:00 PM – 3:00 AM.",
   },
   {
     q: "Where do I go for the first time?",

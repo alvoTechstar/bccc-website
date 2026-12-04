@@ -28,11 +28,13 @@ function eventMonth(iso?: string | null): string {
 }
 
 const weekly = [
-  { day: "Sunday", what: "First Service", time: "8:30 AM" },
-  { day: "Sunday", what: "Second Service", time: "10:30 AM" },
-  { day: "Wednesday", what: "Bible Study", time: "6:00 PM" },
-  { day: "Friday", what: "Prayer Night", time: "7:00 PM" },
-  { day: "Saturday", what: "Youth Service", time: "2:00 PM" },
+  { day: "Sunday", what: "Youth Service", time: "7:45 AM - 8:45 AM" },
+  { day: "Sunday", what: "Main Service", time: "9:00 AM - 12:45 PM" },
+  { day: "Monday – Friday", what: "Morning Prayer", time: "5:45 AM - 6:45 AM" },
+  { day: "Daily", what: "Midday Service", time: "12:00 PM - 1:00 PM" },
+  { day: "Tue & Wed", what: "Evening Prayer", time: "5:00 PM - 6:00 PM" },
+  { day: "Thursday", what: "Thursday Service", time: "5:00 PM - 6:30 PM" },
+  { day: "Friday", what: "Kesha", time: "10:00 PM - 3:00 AM" },
 ];
 
 export default function Events() {
@@ -143,7 +145,7 @@ export default function Events() {
               variants={staggerContainer}
               initial="initial"
               whileInView="animate"
-              viewport={{ once: true, margin: "-60px" }}
+              viewport={{ once: false, margin: "-60px" }}
               className="mt-6 grid sm:grid-cols-3 gap-3"
             >
               {ascend.sessions.map((s, i) => (
@@ -204,7 +206,7 @@ export default function Events() {
                 variants={staggerContainer}
                 initial="initial"
                 whileInView="animate"
-                viewport={{ once: true, margin: "-60px" }}
+                viewport={{ once: false, margin: "-60px" }}
                 className="grid md:grid-cols-2 lg:grid-cols-3 gap-5"
               >
                 {publishedEvents.map((e, i) => {
@@ -267,7 +269,7 @@ export default function Events() {
             variants={staggerContainer}
             initial="initial"
             whileInView="animate"
-            viewport={{ once: true, margin: "-60px" }}
+            viewport={{ once: false, margin: "-60px" }}
             className="space-y-3"
           >
             {weekly.map((w, i) => (

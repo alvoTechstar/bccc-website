@@ -44,7 +44,7 @@ export function SummitCountdown({ compact = false }: { compact?: boolean }) {
               compact ? "px-2 py-3" : "px-2 py-4 sm:px-4 sm:py-5"
             }`}
           >
-            <p className={`font-serif font-black gold-accent tabular-nums leading-none ${compact ? "text-3xl sm:text-4xl" : "text-4xl sm:text-6xl"}`}>
+            <p className={`font-serif font-black gold-accent tabular-nums leading-none ${compact ? "text-2xl sm:text-3xl" : "text-3xl sm:text-5xl"}`}>
               {u.v}
             </p>
             <p className="mt-2 text-[10px] sm:text-[11px] font-black uppercase tracking-[0.24em] text-white/70">{u.l}</p>

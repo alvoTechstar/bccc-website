@@ -180,7 +180,7 @@ export default function Sermons() {
               variants={staggerContainer}
               initial="initial"
               whileInView="animate"
-              viewport={{ once: true, margin: "-60px" }}
+              viewport={{ once: false, margin: "-60px" }}
               className="grid sm:grid-cols-2 lg:grid-cols-3 gap-5"
             >
               {feed.map((v, i) => (
@@ -220,7 +220,7 @@ export default function Sermons() {
               variants={staggerContainer}
               initial="initial"
               whileInView="animate"
-              viewport={{ once: true, margin: "-60px" }}
+              viewport={{ once: false, margin: "-60px" }}
               className="grid sm:grid-cols-2 lg:grid-cols-3 gap-5"
             >
               {[1, 2, 3, 4, 5, 6].map((n, i) => {

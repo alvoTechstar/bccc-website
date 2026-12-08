@@ -1,9 +1,11 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "wouter";
-import { Bold, BookOpen, CalendarDays, ChevronLeft, ChevronRight, Clock, Copy, Download, EyeOff, Heart, Italic, List, ListOrdered, MapPin, MessageCircle, NotebookPen, Pencil, Play, Plus, Radio, RefreshCw, Search, Trash2, Underline, Youtube } from "lucide-react";
+import { Bold, BookOpen, CalendarDays, ChevronLeft, ChevronRight, Clock, Copy, Download, EyeOff, Heart, Italic, List, ListOrdered, MapPin, MessageCircle, NotebookPen, Pencil, Play, Radio, RefreshCw, Search, Trash2, Underline, Youtube } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { PortalSelect } from "@/components/inputs/portal-select";
 import { Reveal } from "@/components/motion/reveal";
+import { toast } from "@/hooks/use-toast";
+import { exportNotesDocx, exportNotesPdf, noteFileSlug } from "@/lib/notes-export";
 import { getSummitStatus } from "@/components/motion/countdown";
 import { useLiveBroadcast, youtubeChannelLiveUrl, youtubeLiveStreamEmbed } from "@/lib/youtube-live";
 import { site, summit, whatsappChannelUrl, youtubeChannelId, youtubeChannelUrl } from "@/lib/site";
@@ -339,6 +341,7 @@ export default function Live() {
   const [nRef, setNRef] = useState("");
   const [nBody, setNBody] = useState("");
   const [noteQuery, setNoteQuery] = useState("");
+  const [expandedNotes, setExpandedNotes] = useState<Set<string>>(new Set());
   const noteRef = useRef<HTMLTextAreaElement>(null);
 
   useEffect(() => {
@@ -437,13 +440,6 @@ export default function Live() {
     () => nBody.trim().split(/\s+/).filter(Boolean).length,
     [nBody]
   );
-
-  const exportAll = () => {
-    const text = notes
-      .map((n) => `${n.title || "Untitled note"}\n${fmtNoteDate(n.createdAt)}${n.ref ? ` · Scripture: ${n.ref}` : ""}\n\n${n.body}`)
-      .join("\n\n— — —\n\n");
-    downloadText("bcc-sermon-notes.txt", text || "No notes yet.");
-  };
 
   /* Bible state */
   const [bBook, setBBook] = useState(43); // John
@@ -545,6 +541,80 @@ export default function Live() {
       /* ignore */
     }
     void loadChapter(bBook, bChapter, t);
+  };
+
+  /* Copy verses / send them to the sermon-note draft (My Notes tab). */
+  const formatVerseLine = (v: BibleVerse) =>
+    `${v.book_name} ${v.chapter}:${v.verse} — ${v.text.trim()} (${activeVersion.short})`;
+
+  const copyVerse = async (v: BibleVerse) => {
+    try {
+      await navigator.clipboard.writeText(formatVerseLine(v));
+      toast({ title: "Verse copied — paste it anywhere" });
+    } catch {
+      toast({ title: "Copy failed", description: "Your browser blocked clipboard access.", variant: "destructive" });
+    }
+  };
+
+  const copyPassage = async () => {
+    if (!bData) return;
+    const text = `${bData.reference} · ${bData.translationName}\n\n${bData.verses.map(formatVerseLine).join("\n")}`;
+    try {
+      await navigator.clipboard.writeText(text);
+      toast({ title: "Passage copied — paste it anywhere" });
+    } catch {
+      toast({ title: "Copy failed", description: "Your browser blocked clipboard access.", variant: "destructive" });
+    }
+  };
+
+  /* Manual highlighter — tap verses to mark them, pick a color, copy yourself. */
+  const MARK_COLORS = [
+    { id: "yellow", swatch: "bg-yellow-300", mark: "bg-yellow-200/80 ring-yellow-400" },
+    { id: "green", swatch: "bg-green-300", mark: "bg-green-200/80 ring-green-400" },
+    { id: "pink", swatch: "bg-pink-300", mark: "bg-pink-200/80 ring-pink-400" },
+    { id: "blue", swatch: "bg-sky-300", mark: "bg-sky-200/80 ring-sky-400" },
+  ] as const;
+  const [markColor, setMarkColor] = useState<string>("yellow");
+  const [marks, setMarks] = useState<Record<number, string>>({});
+
+  // Fresh chapter/version → fresh marks.
+  useEffect(() => {
+    setMarks({});
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [bBook, bChapter, bTrans]);
+
+  const markClass = (colorId: string) =>
+    MARK_COLORS.find((c) => c.id === colorId)?.mark ?? MARK_COLORS[0].mark;
+
+  const toggleMark = (verse: number) => {
+    // Don't toggle when the user was actually selecting text to copy.
+    if (window.getSelection()?.toString()) return;
+    setMarks((prev) => {
+      if (prev[verse]) {
+        const next = { ...prev };
+        delete next[verse];
+        return next;
+      }
+      return { ...prev, [verse]: markColor };
+    });
+  };
+
+  const copyMarked = async () => {
+    if (!bData) return;
+    const picked = bData.verses
+      .filter((v) => marks[v.verse])
+      .sort((a, b2) => a.verse - b2.verse);
+    if (picked.length === 0) {
+      toast({ title: "No verses marked", description: "Tap verses to highlight them first." });
+      return;
+    }
+    const text = `${bData.reference} · ${bData.translationName}\n\n${picked.map(formatVerseLine).join("\n")}`;
+    try {
+      await navigator.clipboard.writeText(text);
+      toast({ title: `${picked.length} verse${picked.length === 1 ? "" : "s"} copied — paste anywhere` });
+    } catch {
+      toast({ title: "Copy failed", description: "Your browser blocked clipboard access.", variant: "destructive" });
+    }
   };
 
   /* Past sermons (for the PAST tab) */
@@ -824,19 +894,57 @@ export default function Live() {
                                     {n.ref}
                                   </button>
                                 )}
-                                <p className="mt-1.5 whitespace-pre-wrap text-[13px] leading-relaxed text-slate-600">{n.body}</p>
+                                {expandedNotes.has(n.id) ? (
+                                  <p className="mt-1.5 whitespace-pre-wrap text-[13px] leading-relaxed text-slate-600">{n.body}</p>
+                                ) : (
+                                  <p className="mt-1.5 line-clamp-3 whitespace-pre-wrap text-[13px] leading-relaxed text-slate-600">{n.body}</p>
+                                )}
+                                <button
+                                  onClick={() => setExpandedNotes((prev) => {
+                                    const next = new Set(prev);
+                                    if (next.has(n.id)) next.delete(n.id);
+                                    else next.add(n.id);
+                                    return next;
+                                  })}
+                                  aria-expanded={expandedNotes.has(n.id)}
+                                  className="mt-1 text-[11px] font-black uppercase tracking-widest text-primary hover:underline"
+                                >
+                                  {expandedNotes.has(n.id) ? "Show less" : "Preview"}
+                                </button>
                                 <div className="mt-2 flex flex-wrap gap-1 border-t border-slate-100 pt-2">
                                   <button onClick={() => editNote(n)} className="inline-flex items-center gap-1 rounded-full px-2 py-1 text-[10px] font-bold uppercase tracking-wider text-slate-500 hover:text-primary">
                                     <Pencil size={11} /> Edit
                                   </button>
-                                  <button onClick={() => copyNote(n)} className="inline-flex items-center gap-1 rounded-full px-2 py-1 text-[10px] font-bold uppercase tracking-wider text-slate-500 hover:text-primary">
+                                  <button
+                                    onClick={() => copyNote(n)}
+                                    className="inline-flex items-center gap-1 rounded-full px-2 py-1 text-[10px] font-bold uppercase tracking-wider text-slate-500 hover:text-primary"
+                                  >
                                     <Copy size={11} /> Copy
                                   </button>
                                   <button
-                                    onClick={() => downloadText(`${(n.title || "sermon-note").replace(/[^a-z0-9]+/gi, "-").toLowerCase()}.txt`, `${n.title || "Untitled note"}\n${fmtNoteDate(n.createdAt)}${n.ref ? ` · Scripture: ${n.ref}` : ""}\n\n${n.body}`)}
+                                    onClick={() => {
+                                      try {
+                                        exportNotesPdf([n], `${noteFileSlug(n.title)}.pdf`);
+                                        toast({ title: "PDF downloaded" });
+                                      } catch {
+                                        toast({ title: "PDF failed", description: "Could not generate the PDF.", variant: "destructive" });
+                                      }
+                                    }}
+                                    title="Download this note as PDF"
                                     className="inline-flex items-center gap-1 rounded-full px-2 py-1 text-[10px] font-bold uppercase tracking-wider text-slate-500 hover:text-primary"
                                   >
-                                    <Download size={11} /> .txt
+                                    <Download size={11} /> PDF
+                                  </button>
+                                  <button
+                                    onClick={() => {
+                                      void exportNotesDocx([n], `${noteFileSlug(n.title)}.docx`)
+                                        .then(() => toast({ title: "Word file downloaded" }))
+                                        .catch(() => toast({ title: "Word export failed", description: "Could not generate the file.", variant: "destructive" }));
+                                    }}
+                                    title="Download this note as Word"
+                                    className="inline-flex items-center gap-1 rounded-full px-2 py-1 text-[10px] font-bold uppercase tracking-wider text-slate-500 hover:text-primary"
+                                  >
+                                    <Download size={11} /> Word
                                   </button>
                                   <button onClick={() => deleteNote(n.id)} className="inline-flex items-center gap-1 rounded-full px-2 py-1 text-[10px] font-bold uppercase tracking-wider text-slate-400 hover:text-red-600">
                                     <Trash2 size={11} /> Delete
@@ -844,11 +952,8 @@ export default function Live() {
                                 </div>
                               </article>
                             ))}
+                            </div>
                           </div>
-                          <button onClick={exportAll} className="mt-3 w-full rounded-full border border-slate-200 py-2 text-[11px] font-black uppercase tracking-widest text-slate-500 hover:text-primary" data-testid="button-notes-export">
-                            Export all notes
-                          </button>
-                        </div>
                       )}
                     </div>
                   )}
@@ -978,12 +1083,56 @@ export default function Live() {
                           </div>
                         ) : bData ? (
                           <>
-                            <p className="text-[11px] font-black uppercase tracking-[0.22em] text-primary">
-                              {bData.reference} · {bData.translationName}
-                            </p>
+                            <div className="flex items-start justify-between gap-2">
+                              <p className="text-[11px] font-black uppercase tracking-[0.22em] text-primary">
+                                {bData.reference} · {bData.translationName}
+                              </p>
+                              <button
+                                onClick={() => void copyPassage()}
+                                title="Copy whole passage"
+                                aria-label="Copy whole passage"
+                                className="inline-flex shrink-0 items-center gap-1 rounded-full px-2 py-1 text-[10px] font-black uppercase tracking-wider text-slate-400 hover:text-primary"
+                              >
+                                <Copy size={12} /> Copy
+                              </button>
+                            </div>
+                            <div className="mt-2 flex flex-wrap items-center gap-2">
+                              <span className="text-[10px] font-black uppercase tracking-wider text-slate-400">
+                                Tap verses to highlight:
+                              </span>
+                              {MARK_COLORS.map((c) => (
+                                <button
+                                  key={c.id}
+                                  onClick={() => setMarkColor(c.id)}
+                                  title={`${c.id} highlighter`}
+                                  aria-label={`${c.id} highlighter`}
+                                  aria-pressed={markColor === c.id}
+                                  className={`h-6 w-6 rounded-full ${c.swatch} ring-2 ring-offset-1 transition ${
+                                    markColor === c.id ? "ring-primary" : "ring-transparent hover:ring-slate-300"
+                                  }`}
+                                />
+                              ))}
+                              {Object.keys(marks).length > 0 && (
+                                <>
+                                  <button
+                                    onClick={() => void copyMarked()}
+                                    className="inline-flex items-center gap-1 rounded-full bg-accent/15 px-2.5 py-1 text-[10px] font-black uppercase tracking-wider text-primary hover:bg-accent/30"
+                                  >
+                                    <Copy size={12} /> Copy {Object.keys(marks).length}
+                                  </button>
+                                  <button
+                                    onClick={() => setMarks({})}
+                                    className="rounded-full px-2 py-1 text-[10px] font-black uppercase tracking-wider text-slate-400 hover:text-red-600"
+                                  >
+                                    Clear
+                                  </button>
+                                </>
+                              )}
+                            </div>
                             <div className="mt-2.5 max-h-[420px] space-y-2 overflow-y-auto pr-1 font-serif text-[16px] leading-relaxed text-slate-800">
                               {bData.verses.map((v) => {
                                 const lit = bData.highlight.includes(v.verse);
+                                const marked = marks[v.verse];
                                 return (
                                   <p
                                     key={`${v.chapter}-${v.verse}`}
@@ -991,14 +1140,35 @@ export default function Live() {
                                       if (el) verseRefs.current.set(v.verse, el);
                                       else verseRefs.current.delete(v.verse);
                                     }}
-                                    className={lit ? "rounded-lg bg-accent/20 px-2 py-1 -mx-2 ring-1 ring-accent/50" : undefined}
+                                    onClick={() => toggleMark(v.verse)}
+                                    title="Tap to highlight"
+                                    className={`group cursor-pointer select-text rounded-lg px-2 py-1 -mx-2 ring-1 transition-colors ${
+                                      marked
+                                        ? `${markClass(marked)}`
+                                        : lit
+                                          ? "bg-accent/20 ring-accent/50"
+                                          : "ring-transparent hover:bg-slate-100"
+                                    }`}
                                   >
                                     <sup className="mr-1.5 font-sans text-[10px] font-black text-accent">{v.verse}</sup>
                                     {v.text.trim()}
+                                    <span className="ml-2 inline-flex items-center align-middle opacity-100 transition-opacity sm:opacity-0 sm:group-hover:opacity-100 sm:focus-within:opacity-100">
+                                      <button
+                                        onClick={(e) => { e.stopPropagation(); void copyVerse(v); }}
+                                        title={`Copy ${v.book_name} ${v.chapter}:${v.verse}`}
+                                        aria-label={`Copy ${v.book_name} ${v.chapter}:${v.verse}`}
+                                        className="inline-flex h-6 w-6 items-center justify-center rounded-full font-sans text-slate-400 hover:bg-accent/20 hover:text-primary"
+                                      >
+                                        <Copy size={12} />
+                                      </button>
+                                    </span>
                                   </p>
                                 );
                               })}
                             </div>
+                            <p className="mt-2 text-[11px] text-slate-400">
+                              Long-press any text to select &amp; copy it yourself, or tap verses to highlight then Copy.
+                            </p>
                           </>
                         ) : null}
                       </div>

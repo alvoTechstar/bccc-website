@@ -51,6 +51,11 @@ export default function Home() {
   const { data: blogPosts = [], isLoading } = useQuery<BlogPost[]>({
     queryKey: [Endpoints.blogPosts(3)],
     queryFn: () => api.getBlogPosts(3),
+    // Render free-tier backend sleeps — retry cold starts instead of
+    // showing "no stories" on phones.
+    retry: 3,
+    retryDelay: (attempt) => Math.min(1000 * 2 ** attempt, 8000),
+    staleTime: 60_000,
   });
 
   return (

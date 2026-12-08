@@ -19,7 +19,9 @@ export default function LiveBanner() {
 
   return (
     <div
-      className="bg-red-600 text-white"
+      // Hidden on phones — the hero's Watch Online button covers live entry
+      // there, so small screens don't stack three bars above the nav.
+      className="hidden bg-red-600 text-white sm:block"
       data-testid="banner-live-now"
     >
       <div className="container mx-auto flex flex-wrap items-center justify-center gap-x-4 gap-y-2 px-4 py-2.5 text-center">

@@ -45,11 +45,18 @@ import type {
  *   PATCH  /api/admin/users/:id/status, POST .../resend-invite (superadmin)
  */
 
+export const PRODUCTION_API_URL = "https://bccc-website-backend.onrender.com";
+
+const ENV_URL = (
+  (import.meta.env.VITE_API_URL as string | undefined) ?? ""
+).trim();
+
 export const BASE_URL = (
-  (import.meta.env.VITE_API_URL as string | undefined) ??
-  // Fallback so production works even if VITE_API_URL wasn't set at build
-  // time (e.g. Cloudflare Pages dashboard env missing). Explicit env wins.
-  "http://localhost:3001"
+  ENV_URL ||
+  // Local dev still works without env (Vite proxy / local backend);
+  // production builds must NEVER fall back to localhost — phones can't
+  // reach it, so default to the live Render backend instead.
+  (import.meta.env.DEV ? "http://localhost:3001" : PRODUCTION_API_URL)
 ).replace(/\/$/, "");
 
 /** Join a path onto the single base URL (accepts "/api/..." or full URLs). */

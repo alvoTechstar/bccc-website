@@ -105,14 +105,13 @@ export default function Header() {
 
   return (
     <>
-      {/* Service strip — Ruach-style: service times + venue always on top */}
-      <div className="bg-black/90 text-white">
+      {/* Service strip — venue + directions on desktop only (no room on phones) */}
+      <div className="hidden bg-black/90 text-white sm:block">
         <div className="container mx-auto flex flex-wrap items-center justify-center gap-x-4 gap-y-1 px-4 py-1.5 text-center text-[12px] font-medium">
-          <span className="font-semibold text-white/90">Join us Sundays · Youth 7:45 AM · Main 9:00 AM</span>
-          <span className="hidden sm:inline text-white/25">|</span>
-          <span className="hidden sm:inline-flex items-center gap-1 text-white/75">
+          <span className="inline-flex items-center gap-1 text-white/75">
             <MapPin size={12} className="text-accent" /> Mawanga Kwa Budaa, Nakuru
           </span>
+          <span className="text-white/25">|</span>
           <a
             href={mapsDir("Beautiful Courts Christian Church, Mawanga, Kwa Buda, Nakuru, Kenya")}
             target="_blank"
@@ -160,10 +159,10 @@ export default function Header() {
                   transition={{ duration: 0.3 }}
                 />
                 <div className="leading-none">
-                  <p className="font-serif text-[19px] font-black text-white">
+                  <p className="font-serif text-[16px] font-black text-white sm:text-[19px]">
                     Beautiful Courts
                   </p>
-                  <p className="mt-1 text-[10px] font-black uppercase tracking-[0.32em] text-accent">
+                  <p className="mt-1 text-[9px] font-black uppercase tracking-[0.28em] text-accent sm:text-[10px] sm:tracking-[0.32em]">
                     Christian Church
                   </p>
                 </div>
@@ -326,12 +325,12 @@ export default function Header() {
               <Button
                 variant="ghost"
                 size="icon"
-                className="text-primary-foreground hover:text-accent hover:bg-white/10 rounded-full"
+                className="h-12 w-12 text-primary-foreground hover:text-accent hover:bg-white/10 rounded-full"
                 onClick={() => setIsMenuOpen(true)}
                 data-testid="button-mobile-menu"
                 aria-label="Open menu"
               >
-                <Menu size={26} />
+                <Menu size={30} />
               </Button>
             </div>
           </div>
@@ -370,11 +369,11 @@ export default function Header() {
                 <Button
                   variant="ghost"
                   size="icon"
-                  className="rounded-full text-primary-foreground hover:text-accent hover:bg-white/10"
+                  className="h-12 w-12 rounded-full text-primary-foreground hover:text-accent hover:bg-white/10"
                   onClick={() => setIsMenuOpen(false)}
                   aria-label="Close menu"
                 >
-                  <X size={24} />
+                  <X size={28} />
                 </Button>
               </div>
 
@@ -395,7 +394,7 @@ export default function Header() {
                         >
                           <button
                             onClick={() => setMobileOpenSection((v) => (v === item.label ? null : item.label))}
-                            className={`drawer-link flex w-full items-center justify-between rounded-2xl px-5 py-4 text-lg font-bold ${
+                            className={`drawer-link flex w-full items-center justify-between rounded-2xl px-5 py-[18px] text-xl font-bold ${
                               sectionActive(item.label)
                                 ? "text-accent"
                                 : "text-primary-foreground"

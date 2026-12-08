@@ -24,9 +24,9 @@ export default function MissionVision() {
           </Reveal>
           <Reveal from="right" delay={0.12}>
             <p className="text-lg text-white/70 leading-relaxed max-w-xl lg:ml-auto">
-              Two sentences carry this house — the dominion mandate we live by
-              every day, and the reigning generation we are becoming. Everything
-              else is details.
+              Two sentences carry this house — the word of dominion we crown
+              people with, and the reigning generation we are becoming.
+              Everything else is details.
             </p>
           </Reveal>
         </div>
@@ -55,9 +55,10 @@ export default function MissionVision() {
                 To win souls and disciple nations into dominion.
               </h3>
               <p className="text-white/75 leading-relaxed max-w-lg" data-testid="text-mission-content">
-                To evangelize the world through the power of the Holy Spirit — raising believers
-                who take dominion in their families, businesses, cities, and nations; establishing
-                strong Christian communities that worship God in spirit and truth and demonstrate
+                To evangelize the world through the power of the Holy Spirit — crowning
+                people with the word of dominion and raising believers who take dominion
+                in their families, businesses, cities, and nations; establishing strong
+                Christian communities that worship God in spirit and truth and demonstrate
                 Christ's love through practical service to humanity.
               </p>
               <p className="mt-4 text-xs font-bold uppercase tracking-[0.25em] text-accent/80">Genesis 1:28 · Mark 16:15</p>
@@ -82,12 +83,12 @@ export default function MissionVision() {
             <div className="relative">
               <p className="eyebrow text-primary/70 mb-3">Our vision — tomorrow</p>
               <h3 className="font-serif text-2xl lg:text-3xl font-bold text-primary leading-tight mb-3" data-testid="text-vision-title">
-                A generation walking in dominion.
+                To crown God's people with the word of dominion.
               </h3>
               <p className="text-primary/75 leading-relaxed max-w-lg" data-testid="text-vision-content">
-                To be a thriving church raising kingdom champions — men and women reigning in life
-                across Kenya and East Africa; churches planted in every city and town, training
-                centers and community programs everywhere, and Christ enthroned in every home.
+                In all areas of their lives — family, business, health, and destiny —
+                crowning men and women with God's Word so they reign in life, across
+                Kenya and to the nations.
               </p>
               <p className="mt-4 text-xs font-bold uppercase tracking-[0.25em] text-primary/60">Romans 5:17 · Revelation 5:10</p>
               <Link

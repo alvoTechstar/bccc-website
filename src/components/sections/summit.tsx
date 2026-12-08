@@ -110,16 +110,16 @@ export default function Summit() {
             </div>
           </Reveal>
           <Reveal from="up" delay={0.28}>
-            <div className="mt-7 flex flex-wrap items-center gap-4">
-              <Link href="/contact">
-                <Button size="lg" className="btn-shine bg-accent text-accent-foreground hover:bg-accent/90 rounded-full px-8" data-testid="button-summit-register">
+            <div className="mt-7 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:gap-4">
+              <Link href="/contact" className="w-full sm:w-auto">
+                <Button size="lg" className="btn-shine w-full justify-center bg-accent text-accent-foreground hover:bg-accent/90 rounded-full px-8 sm:w-auto" data-testid="button-summit-register">
                   Reserve Your Seat <ArrowRight size={18} className="ml-2" />
                 </Button>
               </Link>
               <Button
                 size="lg"
                 variant="outline"
-                className="glass-pill text-white rounded-full px-8 border-white/30"
+                className="glass-pill w-full justify-center text-white rounded-full px-8 border-white/30 sm:w-auto"
                 data-testid="button-summit-venue"
                 onClick={() =>
                   setDirectionsTo({
@@ -132,7 +132,7 @@ export default function Summit() {
               </Button>
               <Link
                 href="/events"
-                className="inline-flex items-center gap-1.5 font-bold text-accent hover:underline"
+                className="inline-flex items-center justify-center gap-1.5 py-2 font-bold text-accent hover:underline sm:justify-start"
                 data-testid="link-all-events"
               >
                 All events <ArrowRight size={16} />

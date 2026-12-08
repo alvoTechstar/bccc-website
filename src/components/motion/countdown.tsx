@@ -65,11 +65,11 @@ export function SummitCountdown({ compact = false }: { compact?: boolean }) {
         <p className="mt-2 text-sm font-medium text-white/70">
           {summit.dates} · {summit.time} daily · {summit.venue}
         </p>
-        <div className="mt-4 flex flex-wrap gap-3">
+        <div className="mt-4 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
           <a
             href="/live"
             data-testid="button-summit-watch-live"
-            className="inline-flex items-center gap-2 rounded-full bg-red-600 px-6 py-2.5 text-sm font-black text-white shadow-xl transition-transform hover:scale-105 hover:bg-red-500"
+            className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-red-600 px-6 py-3 text-sm font-black text-white shadow-xl transition-transform hover:scale-105 hover:bg-red-500 sm:w-auto sm:py-2.5"
           >
             <span className="relative flex h-2 w-2">
               <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-white opacity-75" />
@@ -79,7 +79,7 @@ export function SummitCountdown({ compact = false }: { compact?: boolean }) {
           </a>
           <a
             href="/contact"
-            className="inline-flex items-center gap-2 rounded-full border border-white/30 px-6 py-2.5 text-sm font-bold text-white transition-colors hover:border-accent hover:text-accent"
+            className="inline-flex w-full items-center justify-center gap-2 rounded-full border border-white/30 px-6 py-3 text-sm font-bold text-white transition-colors hover:border-accent hover:text-accent sm:w-auto sm:py-2.5"
           >
             Join in person
           </a>

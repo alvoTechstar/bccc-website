@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "wouter";
 import { Bold, BookOpen, CalendarDays, ChevronLeft, ChevronRight, Clock, Copy, Download, EyeOff, Heart, Italic, List, ListOrdered, MapPin, MessageCircle, NotebookPen, Pencil, Play, Plus, Radio, RefreshCw, Search, Trash2, Underline, Youtube } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { PortalSelect } from "@/components/inputs/portal-select";
 import { Reveal } from "@/components/motion/reveal";
 import { getSummitStatus } from "@/components/motion/countdown";
 import { useLiveBroadcast, youtubeChannelLiveUrl, youtubeLiveStreamEmbed } from "@/lib/youtube-live";
@@ -854,37 +855,33 @@ export default function Live() {
 
                   {tab === "bible" && (
                   <div data-testid="panel-live-bible">
-                    <div className="flex items-center justify-between gap-2">
-                      <label className="flex min-w-0 flex-1 items-center gap-2">
-                        <span className="sr-only">Bible version</span>
-                        <select
-                          value={bTrans}
-                          onChange={(e) => switchTranslation(e.target.value)}
-                          className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm font-bold text-slate-800 focus:border-accent focus:outline-none"
-                          aria-label="Bible version"
-                          data-testid="select-bible-translation"
-                        >
-                          <optgroup label="Read here">
-                            {BIBLE_VERSIONS.filter((v) => !v.external).map((v) => (
-                              <option key={v.id} value={v.id}>
-                                {v.short} · {v.name} ({v.language})
-                              </option>
-                            ))}
-                          </optgroup>
-                          <optgroup label="Open in another free app">
-                            {BIBLE_VERSIONS.filter((v) => v.external).map((v) => (
-                              <option key={v.id} value={v.id}>
-                                {v.short} · {v.name} ({v.language})
-                              </option>
-                            ))}
-                          </optgroup>
-                        </select>
-                      </label>
-                      <div className="flex shrink-0 gap-1.5">
-                        <button onClick={() => stepChapter(-1)} aria-label="Previous chapter" className="flex h-10 w-10 items-center justify-center rounded-xl border border-slate-200 text-slate-500 hover:text-primary" data-testid="button-bible-prev">
+                    <div className="flex items-end justify-between gap-2">
+                      <PortalSelect
+                        label="Version"
+                        ariaLabel="Bible version"
+                        testId="select-bible-translation"
+                        value={bTrans}
+                        placeholder="Choose version"
+                        onChange={(v) => switchTranslation(v)}
+                        className="min-w-0 flex-1"
+                        options={[
+                          ...BIBLE_VERSIONS.filter((v) => !v.external).map((v) => ({
+                            value: v.id,
+                            label: `${v.short} · ${v.name} (${v.language})`,
+                            group: "Read here",
+                          })),
+                          ...BIBLE_VERSIONS.filter((v) => v.external).map((v) => ({
+                            value: v.id,
+                            label: `${v.short} · ${v.name} (${v.language})`,
+                            group: "Open in another free app",
+                          })),
+                        ]}
+                      />
+                      <div className="flex shrink-0 gap-1.5 pb-[2px]">
+                        <button onClick={() => stepChapter(-1)} aria-label="Previous chapter" className="flex h-[52px] w-11 items-center justify-center rounded-[5px] border border-[#DDE0E2] bg-white text-slate-500 hover:text-primary" data-testid="button-bible-prev">
                           <ChevronLeft size={16} />
                         </button>
-                        <button onClick={() => stepChapter(1)} aria-label="Next chapter" className="flex h-10 w-10 items-center justify-center rounded-xl border border-slate-200 text-slate-500 hover:text-primary" data-testid="button-bible-next">
+                        <button onClick={() => stepChapter(1)} aria-label="Next chapter" className="flex h-[52px] w-11 items-center justify-center rounded-[5px] border border-[#DDE0E2] bg-white text-slate-500 hover:text-primary" data-testid="button-bible-next">
                           <ChevronRight size={16} />
                         </button>
                       </div>
@@ -912,40 +909,37 @@ export default function Live() {
                       </div>
                     ) : (
                     <>
-                    <div className="mt-2.5 grid grid-cols-[1fr_92px] gap-2">
-                      <select
-                        value={bBook}
-                        onChange={(e) => goChapter(Number(e.target.value), 1)}
-                        className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm font-bold text-slate-800 focus:border-accent focus:outline-none"
-                        aria-label="Book"
-                        data-testid="select-bible-book"
-                      >
-                        <optgroup label="Old Testament">
-                          {BIBLE_BOOKS.slice(0, 39).map((b) => (
-                            <option key={b.id} value={b.id}>
-                              {bTrans === "suv" ? SWAHILI_NAMES[b.id] ?? b.name : b.name}
-                            </option>
-                          ))}
-                        </optgroup>
-                        <optgroup label="New Testament">
-                          {BIBLE_BOOKS.slice(39).map((b) => (
-                            <option key={b.id} value={b.id}>
-                              {bTrans === "suv" ? SWAHILI_NAMES[b.id] ?? b.name : b.name}
-                            </option>
-                          ))}
-                        </optgroup>
-                      </select>
-                        <select
-                          value={bChapter}
-                          onChange={(e) => goChapter(bBook, Number(e.target.value))}
-                          className="w-full rounded-xl border border-slate-200 bg-slate-50 px-2 py-2.5 text-sm font-bold text-slate-800 focus:border-accent focus:outline-none"
-                          aria-label="Chapter"
-                          data-testid="select-bible-chapter"
-                        >
-                          {Array.from({ length: maxChapter }, (_, i) => i + 1).map((c) => (
-                            <option key={c} value={c}>Ch {c}</option>
-                          ))}
-                        </select>
+                    <div className="mt-2.5 grid grid-cols-[1fr_92px] items-end gap-2">
+                      <PortalSelect
+                        label="Book"
+                        ariaLabel="Book"
+                        testId="select-bible-book"
+                        value={String(bBook)}
+                        onChange={(v) => goChapter(Number(v), 1)}
+                        options={[
+                          ...BIBLE_BOOKS.slice(0, 39).map((b) => ({
+                            value: String(b.id),
+                            label: bTrans === "suv" ? SWAHILI_NAMES[b.id] ?? b.name : b.name,
+                            group: "Old Testament",
+                          })),
+                          ...BIBLE_BOOKS.slice(39).map((b) => ({
+                            value: String(b.id),
+                            label: bTrans === "suv" ? SWAHILI_NAMES[b.id] ?? b.name : b.name,
+                            group: "New Testament",
+                          })),
+                        ]}
+                      />
+                        <PortalSelect
+                          label="Chapter"
+                          ariaLabel="Chapter"
+                          testId="select-bible-chapter"
+                          value={String(bChapter)}
+                          onChange={(v) => goChapter(bBook, Number(v))}
+                          options={Array.from({ length: maxChapter }, (_, i) => i + 1).map((c) => ({
+                            value: String(c),
+                            label: `Ch ${c}`,
+                          }))}
+                        />
                       </div>
 
                       <form

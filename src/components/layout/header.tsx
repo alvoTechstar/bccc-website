@@ -2,8 +2,11 @@ import { useState, useEffect } from "react";
 import { Link, useLocation } from "wouter";
 import { AnimatePresence, motion, useScroll, useSpring } from "framer-motion";
 import { Button } from "@/components/ui/button";
-import { ArrowRight, BookOpen, ChevronDown, Church, Compass, Heart, MapPin, Menu, Users, X } from "lucide-react";
+import { ArrowRight, BookOpen, CalendarDays, ChevronDown, Church, Compass, Heart, Home, MapPin, Menu, Newspaper, Play, Radio, Users, X } from "lucide-react";
 import LiveBanner from "@/components/live/live-banner";
+import { useLiveBroadcast } from "@/lib/youtube-live";
+import { getSummitStatus } from "@/components/motion/countdown";
+import { mapsDir } from "@/lib/site";
 
 export const aboutSubItems = [
   { label: "About the Church", desc: "Our story, values & impact", path: "/about", icon: Church },
@@ -13,14 +16,25 @@ export const aboutSubItems = [
   { label: "Our Branches", desc: "Nakuru & Narok locations", path: "/branches", icon: MapPin },
 ];
 
+/** Media hub — Ruach-style: live experience vs on-demand archive live side by side. */
+export const mediaSubItems = [
+  { label: "Watch Live", desc: "Sunday services & summit — live now", path: "/live", icon: Radio },
+  { label: "Sermons", desc: "Messages to watch any time", path: "/sermons", icon: Play },
+  { label: "Stories", desc: "News & testimonies", path: "/blog", icon: Newspaper },
+  { label: "Events", desc: "Gatherings & conventions", path: "/events", icon: CalendarDays },
+];
+
 export default function Header() {
   const [location, navigate] = useLocation();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
-  const [aboutOpen, setAboutOpen] = useState(false);
-  const [mobileAboutOpen, setMobileAboutOpen] = useState(false);
+  const [openMenu, setOpenMenu] = useState<string | null>(null);
+  const [mobileOpenSection, setMobileOpenSection] = useState<string | null>(null);
   const { scrollYProgress } = useScroll();
   const progress = useSpring(scrollYProgress, { stiffness: 140, damping: 26, mass: 0.4 });
+  const { isLive } = useLiveBroadcast();
+  const summitLive = getSummitStatus() === "live";
+  const watchLive = isLive || summitLive;
 
   useEffect(() => {
     const handleScroll = () => setIsScrolled(window.scrollY > 24);
@@ -31,8 +45,8 @@ export default function Header() {
 
   useEffect(() => {
     setIsMenuOpen(false);
-    setAboutOpen(false);
-    setMobileAboutOpen(false);
+    setOpenMenu(null);
+    setMobileOpenSection(null);
   }, [location]);
 
   useEffect(() => {
@@ -46,9 +60,7 @@ export default function Header() {
   const navigationItems: NavItem[] = [
     { label: "About", path: "/about", children: aboutSubItems },
     { label: "Ministries", path: "/ministries" },
-    { label: "Sermons", path: "/sermons" },
-    { label: "Blog", path: "/blog" },
-    { label: "Events", path: "/events" },
+    { label: "Media", path: "/live", children: mediaSubItems },
     { label: "Contact", path: "/contact" },
   ];
 
@@ -61,11 +73,20 @@ export default function Header() {
   const isAboutActive =
     location === "/about" || location.startsWith("/about/") || location.startsWith("/branches");
 
+  const isMediaActive =
+    location.startsWith("/live") ||
+    location.startsWith("/sermons") ||
+    location.startsWith("/blog") ||
+    location.startsWith("/events");
+
+  const sectionActive = (label: string) =>
+    label === "About" ? isAboutActive : label === "Media" ? isMediaActive : false;
+
   /** Jump to the Mission & Vision section at the top of the home page. */
   const goToMissionVision = () => {
     setIsMenuOpen(false);
-    setAboutOpen(false);
-    setMobileAboutOpen(false);
+    setOpenMenu(null);
+    setMobileOpenSection(null);
     const scroll = () => {
       requestAnimationFrame(() => {
         document
@@ -84,6 +105,25 @@ export default function Header() {
 
   return (
     <>
+      {/* Service strip — Ruach-style: service times + venue always on top */}
+      <div className="bg-black/90 text-white">
+        <div className="container mx-auto flex flex-wrap items-center justify-center gap-x-4 gap-y-1 px-4 py-1.5 text-center text-[12px] font-medium">
+          <span className="font-semibold text-white/90">Join us Sundays · Youth 7:45 AM · Main 9:00 AM</span>
+          <span className="hidden sm:inline text-white/25">|</span>
+          <span className="hidden sm:inline-flex items-center gap-1 text-white/75">
+            <MapPin size={12} className="text-accent" /> Mawanga Kwa Budaa, Nakuru
+          </span>
+          <a
+            href={mapsDir("Beautiful Courts Christian Church, Mawanga, Kwa Buda, Nakuru, Kenya")}
+            target="_blank"
+            rel="noreferrer"
+            className="font-bold text-accent hover:underline"
+            data-testid="link-topstrip-directions"
+          >
+            Get directions
+          </a>
+        </div>
+      </div>
       {/* Live-now notice — visible on every page while the channel is live */}
       <LiveBanner />
       {/* Main nav */}
@@ -151,18 +191,18 @@ export default function Header() {
               {navigationItems.map((item) =>
                 item.children ? (
                   <div
-                    key={item.path}
+                    key={item.label}
                     className="relative"
-                    onMouseEnter={() => setAboutOpen(true)}
-                    onMouseLeave={() => setAboutOpen(false)}
+                    onMouseEnter={() => setOpenMenu(item.label)}
+                    onMouseLeave={() => setOpenMenu(null)}
                   >
                     <Link href={item.path} data-testid={`link-nav-${item.label.toLowerCase()}`}>
                       <span
                         className={`nav-link relative flex items-center gap-1 rounded-full px-4 py-2 text-sm font-semibold transition-colors hover:bg-white/10 ${
-                          isAboutActive ? "text-primary hover:text-primary" : "text-primary-foreground/85"
+                          sectionActive(item.label) ? "text-primary hover:text-primary" : "text-primary-foreground/85"
                         }`}
                       >
-                        {isAboutActive && (
+                        {sectionActive(item.label) && (
                           <motion.span
                             layoutId="nav-pill"
                             className="absolute inset-0 rounded-full bg-accent"
@@ -172,12 +212,12 @@ export default function Header() {
                         <span className="relative">{item.label}</span>
                         <ChevronDown
                           size={14}
-                          className={`relative transition-transform duration-300 ${aboutOpen ? "rotate-180" : ""}`}
+                          className={`relative transition-transform duration-300 ${openMenu === item.label ? "rotate-180" : ""}`}
                         />
                       </span>
                     </Link>
                     <AnimatePresence>
-                      {aboutOpen && (
+                      {openMenu === item.label && (
                         <motion.div
                           initial={{ opacity: 0, y: 10, scale: 0.98 }}
                           animate={{ opacity: 1, y: 0, scale: 1 }}
@@ -260,6 +300,17 @@ export default function Header() {
                   Give Now <ArrowRight size={16} className="ml-1" />
                 </Button>
               </Link>
+              <Link href="/live" data-testid="button-header-watch-online">
+                <span className={`inline-flex items-center gap-2 rounded-[10px] px-5 py-2.5 text-sm font-black transition-all hover:scale-[1.03] ${
+                  isLive ? "bg-red-600 text-white shadow-lg shadow-red-900/40" : "bg-white/10 text-white ring-1 ring-white/25 hover:bg-white/20"
+                }`}>
+                  <span className="relative flex h-2 w-2">
+                    <span className={`absolute inline-flex h-full w-full animate-ping rounded-full opacity-75 ${isLive ? "bg-white" : "bg-red-500"}`} />
+                    <span className={`relative inline-flex h-2 w-2 rounded-full ${isLive ? "bg-white" : "bg-red-500"}`} />
+                  </span>
+                  {isLive ? "Watch Live" : "Watch Online"}
+                </span>
+              </Link>
             </div>
 
             <div className="flex lg:hidden items-center gap-2">
@@ -331,7 +382,7 @@ export default function Header() {
                 <div className="space-y-1.5">
                   {[{ label: "Home", path: "/" }, ...navigationItems].map((item, i) => (
                     <motion.div
-                      key={item.path}
+                      key={item.label}
                       initial={{ opacity: 0, x: 48 }}
                       animate={{ opacity: 1, x: 0 }}
                       transition={{ delay: 0.06 * i + 0.1, duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
@@ -339,26 +390,26 @@ export default function Header() {
                       {item.children ? (
                         <div
                           className={`rounded-2xl transition-colors ${
-                            isAboutActive ? "bg-accent/10" : ""
+                            sectionActive(item.label) ? "bg-accent/10" : ""
                           }`}
                         >
                           <button
-                            onClick={() => setMobileAboutOpen((v) => !v)}
+                            onClick={() => setMobileOpenSection((v) => (v === item.label ? null : item.label))}
                             className={`drawer-link flex w-full items-center justify-between rounded-2xl px-5 py-4 text-lg font-bold ${
-                              isAboutActive
+                              sectionActive(item.label)
                                 ? "text-accent"
                                 : "text-primary-foreground"
                             }`}
-                            aria-expanded={mobileAboutOpen}
+                            aria-expanded={mobileOpenSection === item.label}
                           >
                             {item.label}
                             <ChevronDown
                               size={20}
-                              className={`transition-transform duration-300 ${mobileAboutOpen ? "rotate-180 text-accent" : "text-accent"}`}
+                              className={`transition-transform duration-300 ${mobileOpenSection === item.label ? "rotate-180 text-accent" : "text-accent"}`}
                             />
                           </button>
                           <AnimatePresence initial={false}>
-                            {mobileAboutOpen && (
+                            {mobileOpenSection === item.label && (
                               <motion.div
                                 initial={{ height: 0, opacity: 0 }}
                                 animate={{ height: "auto", opacity: 1 }}
@@ -422,6 +473,43 @@ export default function Header() {
           </motion.div>
         )}
       </AnimatePresence>
+
+      {/* Mobile bottom tab bar — Ruach-style: Home · Live · Sermons · Events */}
+      <nav
+        className="fixed inset-x-0 bottom-0 z-50 border-t border-white/10 bg-primary/95 backdrop-blur-xl lg:hidden"
+        style={{ paddingBottom: "env(safe-area-inset-bottom)" }}
+        aria-label="Mobile quick nav"
+      >
+        <div className="grid grid-cols-5">
+          {[
+            { label: "Home", path: "/", icon: Home },
+            { label: "Sermons", path: "/sermons", icon: Play },
+            { label: "Live", path: "/live", icon: Radio, live: true },
+            { label: "Events", path: "/events", icon: CalendarDays },
+            { label: "Give", path: "/giving", icon: Heart },
+          ].map((t) => {
+            const active = t.path === "/" ? location === "/" : location.startsWith(t.path);
+            const showDot = t.live && watchLive;
+            return (
+              <Link key={t.label} href={t.path} data-testid={`link-tab-${t.label.toLowerCase()}`}>
+                <span className={`relative flex flex-col items-center gap-0.5 py-2.5 text-[10px] font-black uppercase tracking-[0.14em] transition-colors ${active ? "text-accent" : "text-white/60"}`}>
+                  <span className="relative">
+                    <t.icon size={20} />
+                    {showDot && (
+                      <span className="absolute -right-1.5 -top-1.5 flex h-2.5 w-2.5">
+                        <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-red-500 opacity-75" />
+                        <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-red-500 ring-2 ring-primary" />
+                      </span>
+                    )}
+                  </span>
+                  {t.label}
+                  {active && <span className="absolute top-0 h-0.5 w-8 rounded-full bg-accent" />}
+                </span>
+              </Link>
+            );
+          })}
+        </div>
+      </nav>
     </>
   );
 }

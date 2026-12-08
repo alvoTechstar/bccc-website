@@ -22,15 +22,15 @@ export default function Summit() {
         <div className="animate-blob absolute bottom-0 right-1/4 h-80 w-80 rounded-full bg-royal/40 blur-3xl" style={{ animationDelay: "-6s" }} />
       </div>
 
-      <div className="relative container mx-auto px-4 grid lg:grid-cols-2 gap-12 items-center">
+      <div className="relative container mx-auto px-4 grid lg:grid-cols-[400px_minmax(0,1fr)] gap-10 lg:gap-14 items-start">
         {/* Poster — confirmed official flyer */}
-        <Reveal from="left">
+        <Reveal from="left" className="w-full">
           <motion.figure
             initial={{ opacity: 0 }}
             whileInView={{ opacity: 1 }}
             viewport={{ once: false, margin: "-80px" }}
             transition={{ duration: 0.7 }}
-            className="relative"
+            className="relative mx-auto w-full max-w-sm"
           >
             <span className="absolute left-4 top-4 z-[2] rounded-full bg-accent px-4 py-1.5 text-[11px] font-black uppercase tracking-[0.22em] text-primary shadow-xl">
               Confirmed · {summit.yearTheme}
@@ -38,17 +38,20 @@ export default function Summit() {
             <img
               {...photoProps(photos.summitPoster, fallbackPhotos.summitPoster, `${summit.name} ${summit.year} — ${summit.yearTheme} poster`)}
               loading="lazy"
-              className="w-full h-auto rounded-xl shadow-2xl ring-1 ring-accent/40"
+              className="aspect-[3/4] w-full rounded-[1.75rem] object-cover object-top shadow-2xl ring-1 ring-accent/40"
               data-testid="img-summit-poster"
             />
             <figcaption className="mt-3 text-center text-[11px] font-black uppercase tracking-[0.28em] text-accent">
-              {summit.edition}th Annual Convention · {summit.dates} · {summit.time}
+              {summit.edition}th Annual Convention · {summit.dates}
             </figcaption>
+            <p className="mt-1 text-center text-xs font-bold uppercase tracking-[0.2em] text-white/50">
+              {summit.time} daily
+            </p>
           </motion.figure>
         </Reveal>
 
         {/* Details */}
-        <div>
+        <div className="min-w-0">
           <Reveal from="right">
             <p className="eyebrow text-accent mb-4">{summit.dates}</p>
             <h2 className="display-section text-white">
@@ -56,7 +59,7 @@ export default function Summit() {
             </h2>
           </Reveal>
           <Reveal from="right" delay={0.1}>
-            <p className="mt-4 text-lg text-white/75 leading-relaxed max-w-xl">
+            <p className="mt-4 text-lg text-white/75 leading-relaxed max-w-2xl">
               Seven glorious days at {summit.venue} with convenor{" "}
               <span className="font-bold text-white">{summit.convenor}</span>, daily{" "}
               {summit.time} — and a powerful lineup of guest ministers. Come
@@ -64,37 +67,34 @@ export default function Summit() {
             </p>
           </Reveal>
           <Reveal from="scale" delay={0.16}>
-            <p className="text-xs font-black uppercase tracking-[0.3em] text-accent">
-              Confirmed {summit.year} theme
-            </p>
-            <p className="mt-2 font-serif text-4xl lg:text-5xl font-black gold-accent uppercase leading-[1.02]">
-              Growing <span className="text-white">and</span> Prevailing
-            </p>
-            <p className="mt-2 text-xs font-bold uppercase tracking-[0.3em] text-white/60">
-              Convened by {summit.convenor}
-            </p>
-            <div className="mt-4 flex flex-wrap gap-2">
-              {[summit.convenor, ...summit.guests].map((m, i) => (
-                <span
-                  key={m}
-                  className={`rounded-full border px-3.5 py-1.5 text-xs font-bold ${
-                    i === 0
-                      ? "border-accent bg-accent text-primary"
-                      : "border-accent/40 bg-accent/10 text-white/90"
-                  }`}
-                >
-                  {i === 0 ? `Convenor · ${m}` : m}
-                </span>
-              ))}
-            </div>
-          </Reveal>
-          <Reveal from="up" delay={0.2}>
-            <div className="mt-6">
-              <SummitCountdown />
+            <div className="mt-6 rounded-[1.75rem] border border-accent/25 bg-black/25 p-5 sm:p-7">
+              <p className="text-xs font-black uppercase tracking-[0.3em] text-accent">
+                Confirmed {summit.year} theme
+              </p>
+              <p className="mt-2 font-serif text-4xl lg:text-5xl font-black gold-accent uppercase leading-[1.02]">
+                Growing <span className="text-white">and</span> Prevailing
+              </p>
+              <p className="mt-3 text-xs font-bold uppercase tracking-[0.3em] text-white/60">
+                Convened by {summit.convenor}
+              </p>
+              <div className="mt-4 flex flex-wrap gap-2">
+                {[summit.convenor, ...summit.guests].map((m, i) => (
+                  <span
+                    key={m}
+                    className={`rounded-full border px-3.5 py-1.5 text-xs font-bold ${
+                      i === 0
+                        ? "border-accent bg-accent text-primary"
+                        : "border-white/20 bg-white/[0.06] text-white/90"
+                    }`}
+                  >
+                    {i === 0 ? `Convenor · ${m}` : m}
+                  </span>
+                ))}
+              </div>
             </div>
           </Reveal>
           <Reveal from="up" delay={0.22}>
-            <div className="mt-7 flex flex-wrap gap-x-7 gap-y-3 text-white/85 text-sm font-medium">
+            <div className="mt-6 flex flex-wrap gap-x-7 gap-y-3 text-white/85 text-sm font-medium">
               <span className="inline-flex items-center gap-2">
                 <CalendarDays size={17} className="text-accent" /> {summit.dates}
               </span>
@@ -110,7 +110,7 @@ export default function Summit() {
             </div>
           </Reveal>
           <Reveal from="up" delay={0.28}>
-            <div className="mt-8 flex flex-col sm:flex-row gap-4">
+            <div className="mt-7 flex flex-wrap items-center gap-4">
               <Link href="/contact">
                 <Button size="lg" className="btn-shine bg-accent text-accent-foreground hover:bg-accent/90 rounded-full px-8" data-testid="button-summit-register">
                   Reserve Your Seat <ArrowRight size={18} className="ml-2" />
@@ -132,7 +132,7 @@ export default function Summit() {
               </Button>
               <Link
                 href="/events"
-                className="inline-flex items-center gap-1.5 self-center font-bold text-accent hover:underline"
+                className="inline-flex items-center gap-1.5 font-bold text-accent hover:underline"
                 data-testid="link-all-events"
               >
                 All events <ArrowRight size={16} />
@@ -140,6 +140,15 @@ export default function Summit() {
             </div>
           </Reveal>
         </div>
+      </div>
+
+      {/* Summit status — video lives on /live (Watch Online), so no embed here */}
+      <div className="relative container mx-auto px-4 mt-10 lg:mt-14">
+        <Reveal from="up" delay={0.1} className="mx-auto w-full max-w-4xl">
+          <div className="mt-2">
+            <SummitCountdown />
+          </div>
+        </Reveal>
       </div>
 
       {/* 21 Days of Ascend — full prayer & fasting section */}

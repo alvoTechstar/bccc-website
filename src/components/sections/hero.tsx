@@ -5,8 +5,9 @@ import { Link } from "wouter";
 import { ArrowRight, Heart, MapPin, Radio } from "lucide-react";
 import { Marquee } from "@/components/motion/reveal";
 import { EASE_OUT } from "@/lib/animations";
-import { fallbackPhotos, photos, photoProps } from "@/lib/site";
+import { fallbackPhotos, photos, photoProps, summit } from "@/lib/site";
 import { useLiveBroadcast } from "@/lib/youtube-live";
+import { getSummitStatus } from "@/components/motion/countdown";
 
 const container = {
   initial: {},
@@ -31,6 +32,7 @@ const values = [
 
 export default function Hero() {
   const { isLive } = useLiveBroadcast();
+  const summitStatus = getSummitStatus();
   const ref = useRef<HTMLElement>(null);
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start start", "end start"] });
   const bgY = useTransform(scrollYProgress, [0, 1], ["0%", "18%"]);
@@ -65,11 +67,19 @@ export default function Hero() {
             </span>
             {isLive ? (
               <Link
-                href="/sermons"
+                href="/live"
                 data-testid="link-hero-watch-live-now"
                 className="inline-flex items-center gap-1.5 font-black text-white bg-red-600 rounded-full px-3 py-1 hover:bg-red-500 transition-colors"
               >
                 <Radio size={14} /> Live now — watch here
+              </Link>
+            ) : summitStatus === "live" ? (
+              <Link
+                href="/live"
+                data-testid="link-hero-summit-live"
+                className="inline-flex items-center gap-1.5 font-bold text-white/90 hover:text-accent transition-colors"
+              >
+                <Radio size={14} className="text-accent" /> {summit.name} {summit.year} is on — see times
               </Link>
             ) : (
               <span className="inline-flex items-center gap-1.5 font-semibold text-white">
@@ -121,7 +131,7 @@ export default function Hero() {
               Plan Your Visit <ArrowRight className="ml-1.5 sm:ml-2 shrink-0" size={18} />
             </Button>
           </Link>
-          <Link href="/sermons" className="w-full">
+          <Link href="/live" className="w-full">
             <Button
               size="lg"
               variant="outline"

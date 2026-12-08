@@ -1,15 +1,21 @@
 import { Link } from "wouter";
 import { Play, Radio } from "lucide-react";
+import { getSummitStatus } from "@/components/motion/countdown";
 import { useLiveBroadcast } from "@/lib/youtube-live";
+import { summit } from "@/lib/site";
 
 /**
- * Site-wide "we are live" notice. Renders nothing unless the channel
- * is actually live — one tap takes you to /sermons where the stream
- * plays right on the website.
+ * Site-wide "we are live" notice.
+ * - Exact YouTube live (API key): "Live now — <title>"
+ * - Dominion Summit week (date-based, no key needed): summit-on banner
+ *   linking to /live where the live_stream embed auto-plays.
+ * Renders nothing otherwise.
  */
 export default function LiveBanner() {
   const { isLive, title } = useLiveBroadcast();
-  if (!isLive) return null;
+  const summitStatus = getSummitStatus();
+  const showSummit = !isLive && summitStatus === "live";
+  if (!isLive && !showSummit) return null;
 
   return (
     <div
@@ -23,9 +29,9 @@ export default function LiveBanner() {
             <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-white" />
           </span>
           <Radio size={15} />
-          Live now{title ? ` — ${title}` : ""}
+          {isLive ? <>Live now{title ? ` — ${title}` : ""}</> : <>{summit.name} {summit.year} is on — join live</>}
         </span>
-        <Link href="/sermons">
+        <Link href="/live">
           <span
             className="inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-white px-4 py-1.5 text-sm font-bold text-red-700 transition-transform hover:scale-105"
             data-testid="button-banner-watch-live"

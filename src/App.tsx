@@ -14,6 +14,7 @@ import Branches from "./views/pages/branches";
 import Blog from "./views/pages/blog";
 import BlogPost from "./views/pages/blog-post";
 import Sermons from "./views/pages/sermons";
+import Live from "./views/pages/live";
 import Events from "./views/pages/events";
 import Giving from "./views/pages/giving";
 import Contact from "./views/pages/contact";
@@ -85,6 +86,7 @@ function AnimatedRouter() {
         <Route path="/blog/:id" component={BlogPost} />
         <Route path="/blog" component={Blog} />
         <Route path="/sermons" component={Sermons} />
+        <Route path="/live" component={Live} />
         <Route path="/events" component={Events} />
         <Route path="/giving" component={Giving} />
         <Route path="/contact" component={Contact} />
@@ -155,7 +157,7 @@ function AppShell() {
   return (
     <div className="min-h-screen flex flex-col">
       <Header />
-      <main className="flex-1">
+      <main className="flex-1 pb-[68px] lg:pb-0">
         <AnimatedRouter />
       </main>
       <Footer />

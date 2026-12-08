@@ -32,6 +32,15 @@ export interface LiveBroadcast {
   watchUrl: string | null;
 }
 
+/**
+ * Keyless live player — works with NO api key.
+ * `live_stream?channel=` auto-plays the current live broadcast on the
+ * channel, and shows the channel's recent video / offline slate otherwise.
+ * This is what the site uses to "watch live here" during services & summit.
+ */
+export const youtubeLiveStreamEmbed = `https://www.youtube.com/embed/live_stream?channel=${youtubeChannelId}&rel=0`;
+export const youtubeChannelLiveUrl = `https://www.youtube.com/channel/${youtubeChannelId}/live`;
+
 interface PlaylistItemsResponse {
   items?: { contentDetails?: { videoId?: string } }[];
 }

@@ -7,7 +7,8 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { ArrowRight, CalendarDays, Clock, Flame, MapPin, Sparkles } from "lucide-react";
 import { PageHero } from "@/components/motion/page-hero";
 import { Reveal, SectionHeading } from "@/components/motion/reveal";
-import { SummitCountdown } from "@/components/motion/countdown";
+import { SummitCountdown, useCountdown } from "@/components/motion/countdown";
+import { WatchLiveCard } from "@/components/live/watch-live";
 import { staggerContainer, staggerDir } from "@/lib/animations";
 import { DirectionsModal, type Destination } from "@/components/map/directions-modal";
 import { ascend, fallbackPhotos, photos, photoProps, summit } from "@/lib/site";
@@ -39,6 +40,7 @@ const weekly = [
 
 export default function Events() {
   const [directionsTo, setDirectionsTo] = useState<Destination>(null);
+  const { status: summitStatus } = useCountdown();
 
   // Gatherings posted from Admin → Events (GET live from the backend).
   const { data: liveEvents = [], isLoading: eventsLoading } = useQuery<ChurchEvent[]>({
@@ -86,7 +88,11 @@ export default function Events() {
             </Reveal>
 
             <Reveal from="up" delay={0.16}>
-              <SummitCountdown compact />
+              {summitStatus === "live" ? (
+                <WatchLiveCard testId="card-events-summit-live" compact />
+              ) : (
+                <SummitCountdown compact />
+              )}
               <div className="mt-5 text-sm text-muted-foreground space-y-1.5">
                   <p className="flex items-center gap-2"><CalendarDays size={15} className="text-accent" /> {summit.dates}</p>
                   <p className="flex items-center gap-2"><MapPin size={15} className="text-accent" /> {summit.venue}</p>

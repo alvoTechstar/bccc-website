@@ -10,6 +10,7 @@ import About from "./views/pages/about";
 import Leadership from "./views/pages/leadership";
 import Beliefs from "./views/pages/beliefs";
 import Ministries from "./views/pages/ministries";
+import MinistryDetail from "./views/pages/ministry-detail";
 import Branches from "./views/pages/branches";
 import Blog from "./views/pages/blog";
 import BlogPost from "./views/pages/blog-post";
@@ -81,6 +82,7 @@ function AnimatedRouter() {
         <Route path="/about/leadership" component={Leadership} />
         <Route path="/about/beliefs" component={Beliefs} />
         <Route path="/about" component={About} />
+        <Route path="/ministries/:slug" component={MinistryDetail} />
         <Route path="/ministries" component={Ministries} />
         <Route path="/branches" component={Branches} />
         <Route path="/blog/:id" component={BlogPost} />

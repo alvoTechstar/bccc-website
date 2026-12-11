@@ -3,12 +3,11 @@ import { Link } from "wouter";
 import { Bold, BookOpen, CalendarDays, ChevronLeft, ChevronRight, Clock, Copy, Download, Heart, Italic, List, ListOrdered, MapPin, MessageCircle, NotebookPen, Pencil, Play, Radio, Redo2, RefreshCw, Search, Trash2, Underline, Undo2, Youtube } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { PortalSelect } from "@/components/inputs/portal-select";
-import { Reveal } from "@/components/motion/reveal";
 import { toast } from "@/hooks/use-toast";
 import { exportNotesDocx, exportNotesPdf, noteFileSlug } from "@/lib/notes-export";
 import { getSummitStatus } from "@/components/motion/countdown";
 import { useLiveBroadcast, youtubeChannelLiveUrl, youtubeLiveStreamEmbed } from "@/lib/youtube-live";
-import { site, summit, whatsappChannelUrl, youtubeChannelId, youtubeChannelUrl } from "@/lib/site";
+import { site, summit, whatsappChannelUrl, youtubeChannelId, youtubeChannelUrl, youtubePlaylistEmbed } from "@/lib/site";
 
 type LiveTab = "notes" | "bible" | "past" | "schedule";
 
@@ -98,6 +97,57 @@ function clearDraft() {
   } catch {
     /* ignore */
   }
+}
+
+/* Rich-text note bodies (stored as HTML from the WYSIWYG editor). */
+function looksLikeHtml(s: string): boolean {
+  return /<\/?(b|strong|i|em|u|p|div|br|ul|ol|li|h[1-6]|span|font)[\s>]/i.test(s);
+}
+
+/** Strip scripts + event handlers before rendering stored HTML. */
+function stripRiskyHtml(html: string): string {
+  return html
+    .replace(/<script[\s\S]*?<\/script\s*>/gi, "")
+    .replace(/\son\w+\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)/gi, "");
+}
+
+/** Legacy plain-text notes used **bold** / *italic* / __underline__ markers — render them. */
+function legacyMdToHtml(s: string): string {
+  const esc = s
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;");
+  return esc
+    .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
+    .replace(/(^|[^*\w])\*([^*\n]+?)\*/g, "$1<em>$2</em>")
+    .replace(/__(.+?)__/g, "<u>$1</u>");
+}
+
+/** Renderable HTML for a saved note body (new rich text or legacy markers). */
+function noteBodyHtml(body: string): string {
+  if (!body) return "";
+  return looksLikeHtml(body) ? stripRiskyHtml(body) : legacyMdToHtml(body);
+}
+
+/** Plain text for copy / export / search / word count. */
+function htmlToText(html: string): string {
+  if (!html) return "";
+  if (!looksLikeHtml(html)) return html;
+  return html
+    .replace(/<\/(p|div|h[1-6]|blockquote|li|ul|ol)>/gi, "\n")
+    .replace(/<br\s*\/?>/gi, "\n")
+    .replace(/<li[^>]*>/gi, "• ")
+    .replace(/<[^>]+>/g, "")
+    .replace(/&nbsp;/g, " ")
+    .replace(/&amp;/g, "&")
+    .replace(/&lt;/g, "<")
+    .replace(/&gt;/g, ">")
+    .replace(/&quot;/g, '"')
+    .replace(/&#0?39;/g, "'")
+    .split("\n")
+    .map((l) => l.replace(/[ \t]+/g, " ").trim())
+    .filter(Boolean)
+    .join("\n");
 }
 
 function downloadText(filename: string, text: string) {
@@ -410,11 +460,20 @@ function idFromLink(link: string): string {
  * /sermons is the on-demand archive; this page is "be there now".
  */
 export default function Live() {
-  const { isLive, isConfigured, title, embedUrl, watchUrl } = useLiveBroadcast();
+  const { isLive, title, embedUrl, watchUrl } = useLiveBroadcast();
   const summitStatus = getSummitStatus();
-  const showLiveBadge = isLive || summitStatus === "live";
+  // Red badge only for a CONFIRMED live broadcast; during summit week with
+  // no confirmed stream show a neutral gold badge so nobody is misled.
+  const showLiveBadge = isLive;
+  const showSummitBadge = !isLive && summitStatus === "live";
   const src = embedUrl ?? youtubeLiveStreamEmbed;
   const outUrl = watchUrl ?? youtubeChannelLiveUrl;
+  // Player source: "live" attempts the live broadcast, "replays" plays the
+  // uploads playlist (always playable — never an error slate).
+  const [playerMode, setPlayerMode] = useState<"live" | "replays">("live");
+  useEffect(() => {
+    if (isLive) setPlayerMode("live");
+  }, [isLive]);
 
   const [videoHidden, setVideoHidden] = useState(false);
   const [tab, setTab] = useState<LiveTab>("notes");
@@ -427,7 +486,7 @@ export default function Live() {
   const [nBody, setNBody] = useState("");
   const [noteQuery, setNoteQuery] = useState("");
   const [expandedNotes, setExpandedNotes] = useState<Set<string>>(new Set());
-  const noteRef = useRef<HTMLTextAreaElement>(null);
+  const noteRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     setNotes(loadNotes());
@@ -470,6 +529,13 @@ export default function Live() {
     }, 800);
     return () => clearTimeout(t);
   }, [nTitle, nRef, nBody, editingId]);
+
+  // Keep the WYSIWYG editor in sync when the draft changes programmatically
+  // (undo/redo, edit note, new note, draft restore). Typing flows via onInput.
+  useEffect(() => {
+    const el = noteRef.current;
+    if (el && el.innerHTML !== nBody) el.innerHTML = nBody;
+  }, [nBody]);
 
   // Undo/redo history — snapshots of the whole draft, keystrokes coalesced
   // into ~1.2s runs so one undo steps back one burst of typing.
@@ -557,8 +623,8 @@ export default function Live() {
   };
 
   const saveNote = () => {
-    const body = nBody.trim();
-    if (!body) return;
+    if (htmlToText(nBody).trim() === "") return;
+    const body = nBody;
     if (editingId) {
       saveNotes(
         notes.map((n) =>
@@ -601,7 +667,7 @@ export default function Live() {
   };
 
   const copyNote = async (n: Note) => {
-    const text = `${n.title || "Sermon note"}\n${fmtNoteDate(n.createdAt)}${n.ref ? ` · ${n.ref}` : ""}\n\n${n.body}`;
+    const text = `${n.title || "Sermon note"}\n${fmtNoteDate(n.createdAt)}${n.ref ? ` · ${n.ref}` : ""}\n\n${htmlToText(n.body)}`;
     try {
       await navigator.clipboard.writeText(text);
     } catch {
@@ -609,38 +675,40 @@ export default function Live() {
     }
   };
 
-  /** Rich-text toolbar — wraps the textarea selection (B/I/U/lists). */
+  /** Rich-text toolbar — native bold / italic / underline / lists on the WYSIWYG editor. */
   const applyFormat = (kind: "bold" | "italic" | "underline" | "bullet" | "numbered") => {
     const el = noteRef.current;
     if (!el) return;
     // Snapshot first so one undo reverses the whole formatting step.
     pushHistory(snapDraft());
-    const { selectionStart: s, selectionEnd: e, value } = el;
-    const sel = value.slice(s, e) || "text";
-    let replacement = sel;
-    if (kind === "bold") replacement = `**${sel}**`;
-    if (kind === "italic") replacement = `*${sel}*`;
-    if (kind === "underline") replacement = `__${sel}__`;
-    if (kind === "bullet") replacement = sel.split("\n").map((l) => `• ${l}`).join("\n");
-    if (kind === "numbered") replacement = sel.split("\n").map((l, i) => `${i + 1}. ${l}`).join("\n");
-    const next = value.slice(0, s) + replacement + value.slice(e);
-    setNBody(next);
-    requestAnimationFrame(() => {
-      el.focus();
-      el.setSelectionRange(s, s + replacement.length);
-    });
+    el.focus();
+    const cmd =
+      kind === "bold" ? "bold"
+      : kind === "italic" ? "italic"
+      : kind === "underline" ? "underline"
+      : kind === "bullet" ? "insertUnorderedList"
+      : "insertOrderedList";
+    try {
+      document.execCommand(cmd, false);
+    } catch {
+      /* ignore */
+    }
+    // execCommand doesn't reliably fire input events — sync state by hand.
+    lastPushRef.current = Date.now();
+    setNBody(el.innerHTML);
+    forceHist((x) => x + 1);
   };
 
   const visibleNotes = useMemo(() => {
     const q = noteQuery.trim().toLowerCase();
     if (!q) return notes;
     return notes.filter((n) =>
-      `${n.title} ${n.ref} ${n.body}`.toLowerCase().includes(q)
+      `${n.title} ${n.ref} ${htmlToText(n.body)}`.toLowerCase().includes(q)
     );
   }, [notes, noteQuery]);
 
   const draftWords = useMemo(
-    () => nBody.trim().split(/\s+/).filter(Boolean).length,
+    () => htmlToText(nBody).trim().split(/\s+/).filter(Boolean).length,
     [nBody]
   );
 
@@ -888,8 +956,8 @@ export default function Live() {
         <div aria-hidden className="pointer-events-none absolute inset-0">
           <div className="animate-blob absolute -top-20 right-1/4 h-72 w-72 rounded-full bg-accent/20 blur-3xl" />
         </div>
-        <div className="relative container mx-auto px-4 max-w-6xl">
-          <Reveal from="up">
+        <div className="relative container mx-auto px-4 lg:px-8 max-w-[1500px]">
+          <div>
             <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
               <div>
                 <p className="flex items-center gap-2 text-[11px] font-black uppercase tracking-[0.28em] text-accent">
@@ -924,25 +992,27 @@ export default function Live() {
                 </Link>
               </div>
             </div>
-          </Reveal>
+          </div>
 
-          <div className="grid gap-5 lg:grid-cols-[1fr_360px] items-start">
-            {/* Player */}
-            <Reveal from="left">
+          <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_430px]">
+            {/* Player — sticky rail: the stream stays pinned while the companion column scrolls */}
+            <div className="min-w-0">
               <div
-                className="relative overflow-hidden rounded-3xl bg-black shadow-2xl ring-1 ring-white/20"
+                className="relative overflow-hidden rounded-3xl bg-black shadow-2xl ring-1 ring-white/20 lg:sticky lg:top-24"
                 data-testid="card-live-page-player"
               >
-                {showLiveBadge && !videoHidden && (
+                {(showLiveBadge || showSummitBadge) && !videoHidden && (
                   <span
-                    className="absolute left-4 top-4 z-10 inline-flex items-center gap-2 rounded-full bg-red-600 px-4 py-1.5 text-xs font-black uppercase tracking-[0.2em] text-white shadow-xl"
+                    className={`absolute left-4 top-4 z-10 inline-flex items-center gap-2 rounded-full px-4 py-1.5 text-xs font-black uppercase tracking-[0.2em] shadow-xl ${
+                      showLiveBadge ? "bg-red-600 text-white" : "bg-accent text-primary"
+                    }`}
                     data-testid="badge-live-now"
                   >
                     <span className="relative flex h-2 w-2">
-                      <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-white opacity-75" />
-                      <span className="relative inline-flex h-2 w-2 rounded-full bg-white" />
+                      <span className={`absolute inline-flex h-full w-full rounded-full opacity-75 ${showLiveBadge ? "animate-ping bg-white" : "bg-primary"}`} />
+                      <span className={`relative inline-flex h-2 w-2 rounded-full ${showLiveBadge ? "bg-white" : "bg-primary"}`} />
                     </span>
-                    Live now
+                    {showLiveBadge ? "Live now" : `${summit.name} ${summit.year}`}
                   </span>
                 )}
                 {videoHidden ? (
@@ -965,29 +1035,50 @@ export default function Live() {
                       data-testid="video-live-player"
                     />
                   </div>
-                ) : !isConfigured ? (
-                  // No YouTube API key configured, so we can't auto-detect the
-                  // live broadcast. Embed the keyless channel live player instead:
-                  // YouTube plays the current stream here automatically while
-                  // we're live, and shows recent channel content otherwise.
-                  // A one-tap YouTube button covers embeds-blocked cases.
+                ) : (
+                  // No confirmed live broadcast right now. The toggle lets the
+                  // viewer attempt the live feed or fall back to replays —
+                  // the playlist always plays, so the frame never dead-ends
+                  // on YouTube's "video unavailable" slate.
                   <div>
+                    <div className="flex items-center justify-center border-b border-white/10 bg-white/[0.03] px-4 py-2.5">
+                      <div className="inline-flex rounded-full bg-white/10 p-1" role="tablist" aria-label="Player source">
+                        {(["live", "replays"] as const).map((m) => (
+                          <button
+                            key={m}
+                            role="tab"
+                            aria-selected={playerMode === m}
+                            onClick={() => setPlayerMode(m)}
+                            data-testid={`button-player-${m}`}
+                            className={`rounded-full px-4 py-1.5 text-xs transition-colors ${
+                              playerMode === m
+                                ? "bg-white font-black text-primary"
+                                : "font-bold text-white/60 hover:text-white"
+                            }`}
+                          >
+                            {m === "live" ? "Live" : "Replays"}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
                     <div className="aspect-video w-full">
                       <iframe
-                        key={youtubeLiveStreamEmbed}
-                        src={youtubeLiveStreamEmbed}
-                        title="BCC Church live stream"
+                        key={playerMode}
+                        src={playerMode === "live" ? youtubeLiveStreamEmbed : youtubePlaylistEmbed}
+                        title={playerMode === "live" ? "BCC Church live stream" : "BCC Church recent services"}
                         className="h-full w-full"
                         allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
                         allowFullScreen
-                        data-testid="video-live-player-fallback"
+                        data-testid={playerMode === "live" ? "video-live-player-fallback" : "video-live-replays"}
                       />
                     </div>
                     <div className="flex flex-col items-center gap-2 border-t border-white/10 bg-white/[0.03] px-6 py-4 text-center">
                       <p className="text-xs text-white/60">
-                        {summitStatus === "live"
-                          ? `The ${summit.name} ${summit.year} stream plays above while we're live — if you don't see video, open it on YouTube.`
-                          : "The service plays above automatically when we're live — if you don't see video, open it on YouTube."}
+                        {playerMode === "live"
+                          ? summitStatus === "live"
+                            ? `The ${summit.name} ${summit.year} stream plays above while we're live — if it says unavailable, we're between sessions: try Replays or YouTube.`
+                            : "The service plays above automatically when we're live — if it says unavailable, try Replays or YouTube."
+                          : "Catch up with recent services above — switch to Live when the service starts."}
                       </p>
                       <div className="flex flex-wrap justify-center gap-2">
                         <a
@@ -1009,34 +1100,12 @@ export default function Live() {
                       </div>
                     </div>
                   </div>
-                ) : (
-                  <div className="flex aspect-video flex-col items-center justify-center gap-3 p-8 text-center" data-testid="slate-no-stream">
-                    <p className="font-serif text-3xl sm:text-4xl font-black text-white">No Stream Available</p>
-                    <p className="max-w-md text-sm sm:text-[15px] text-white/60 leading-relaxed">
-                      The live stream will start when the service begins.
-                    </p>
-                    <div className="mt-2 flex flex-wrap items-center justify-center gap-2">
-                      <Button onClick={refresh} variant="outline" className="rounded-full border-white/25 bg-transparent text-white/80 hover:bg-white/10 hover:text-white" data-testid="button-live-refresh">
-                        <RefreshCw size={15} className="mr-2" /> Refresh
-                      </Button>
-                      <a href={outUrl} target="_blank" rel="noreferrer">
-                        <span className="inline-flex cursor-pointer items-center rounded-full bg-red-600 px-5 py-2 text-sm font-black text-white shadow-lg transition-transform hover:scale-105 hover:bg-red-500">
-                          <Youtube size={15} className="mr-2" /> Open YouTube
-                        </span>
-                      </a>
-                    </div>
-                    {!isConfigured && (
-                      <p className="text-[11px] uppercase tracking-[0.2em] text-white/35 font-bold">
-                        Sundays 7:45 AM · 9:00 AM EAT
-                      </p>
-                    )}
-                  </div>
                 )}
               </div>
-            </Reveal>
+            </div>
 
             {/* Companion panel — Ruach's tab layout in BCC gold */}
-            <Reveal from="right">
+            <div className="min-w-0">
               <div className="overflow-hidden rounded-3xl bg-white shadow-2xl ring-1 ring-white/20">
                 <div className="grid grid-cols-4 border-b border-slate-200 bg-slate-50" role="tablist" aria-label="Live companion">
                   {tabs.map((t) => (
@@ -1057,7 +1126,7 @@ export default function Live() {
                   ))}
                 </div>
 
-                <div className="p-4 min-h-[480px]">
+                <div className="p-4 sm:p-5 min-h-[480px]">
                   {tab === "notes" && (
                     <div data-testid="panel-live-notes">
                       {/* Toolbar */}
@@ -1108,7 +1177,7 @@ export default function Live() {
                           New
                         </button>
                         <button
-                          onClick={() => downloadText("bcc-sermon-note-draft.txt", `${nTitle}\n${nRef}\n\n${nBody}`)}
+                          onClick={() => downloadText("bcc-sermon-note-draft.txt", `${nTitle}\n${nRef}\n\n${htmlToText(nBody)}`)}
                           title="Download draft"
                           aria-label="Download draft"
                           className="flex h-8 w-8 items-center justify-center rounded-full text-slate-500 hover:bg-accent/15 hover:text-primary transition-colors"
@@ -1139,20 +1208,23 @@ export default function Live() {
                         />
                       </div>
 
-                      <textarea
+                      <div
                         ref={noteRef}
-                        value={nBody}
-                        onChange={(e) => handleDraftChange("body", e.target.value)}
+                        contentEditable
+                        suppressContentEditableWarning
+                        role="textbox"
+                        aria-multiline
+                        aria-label="Sermon notes"
+                        data-placeholder="Take notes during the service…"
+                        onInput={(e) => handleDraftChange("body", e.currentTarget.innerHTML)}
                         onKeyDown={onDraftKeys}
-                        rows={9}
-                        placeholder="Take notes during the service…"
-                        className="mt-2.5 w-full resize-y rounded-2xl border border-slate-200 bg-slate-50 p-4 text-[15px] leading-relaxed text-slate-800 placeholder:text-slate-400 focus:border-accent focus:outline-none"
+                        className="mt-2.5 min-h-[220px] w-full overflow-y-auto rounded-2xl border border-slate-200 bg-slate-50 p-4 text-[15px] leading-relaxed text-slate-800 focus:border-accent focus:outline-none [&:empty:before]:text-slate-400 [&:empty:before]:content-[attr(data-placeholder)] [&_em]:italic [&_ol]:list-decimal [&_ol]:pl-5 [&_strong]:font-bold [&_u]:underline [&_ul]:list-disc [&_ul]:pl-5"
                         data-testid="input-live-note"
                       />
 
                       <Button
                         onClick={saveNote}
-                        disabled={!nBody.trim()}
+                        disabled={htmlToText(nBody).trim() === ""}
                         className="mt-3 w-full rounded-full bg-accent py-6 text-[15px] font-black text-primary hover:bg-accent/90 disabled:opacity-40"
                         data-testid="button-live-save-note"
                       >
@@ -1199,9 +1271,9 @@ export default function Live() {
                                   </button>
                                 )}
                                 {expandedNotes.has(n.id) ? (
-                                  <p className="mt-1.5 whitespace-pre-wrap text-[13px] leading-relaxed text-slate-600">{n.body}</p>
+                                  <div dangerouslySetInnerHTML={{ __html: noteBodyHtml(n.body) }} className="mt-1.5 space-y-1 text-[13px] leading-relaxed text-slate-600 [&_em]:italic [&_ol]:list-decimal [&_ol]:pl-5 [&_strong]:font-bold [&_u]:underline [&_ul]:list-disc [&_ul]:pl-5" />
                                 ) : (
-                                  <p className="mt-1.5 line-clamp-3 whitespace-pre-wrap text-[13px] leading-relaxed text-slate-600">{n.body}</p>
+                                  <div dangerouslySetInnerHTML={{ __html: noteBodyHtml(n.body) }} className="mt-1.5 line-clamp-3 space-y-1 text-[13px] leading-relaxed text-slate-600 [&_em]:italic [&_ol]:list-decimal [&_ol]:pl-5 [&_strong]:font-bold [&_u]:underline [&_ul]:list-disc [&_ul]:pl-5" />
                                 )}
                                 <button
                                   onClick={() => setExpandedNotes((prev) => {
@@ -1228,7 +1300,7 @@ export default function Live() {
                                   <button
                                     onClick={() => {
                                       try {
-                                        exportNotesPdf([n], `${noteFileSlug(n.title)}.pdf`);
+                                        exportNotesPdf([{ ...n, body: htmlToText(n.body) }], `${noteFileSlug(n.title)}.pdf`);
                                         toast({ title: "PDF downloaded" });
                                       } catch {
                                         toast({ title: "PDF failed", description: "Could not generate the PDF.", variant: "destructive" });
@@ -1241,7 +1313,7 @@ export default function Live() {
                                   </button>
                                   <button
                                     onClick={() => {
-                                      void exportNotesDocx([n], `${noteFileSlug(n.title)}.docx`)
+                                        void exportNotesDocx([{ ...n, body: htmlToText(n.body) }], `${noteFileSlug(n.title)}.docx`)
                                         .then(() => toast({ title: "Word file downloaded" }))
                                         .catch(() => toast({ title: "Word export failed", description: "Could not generate the file.", variant: "destructive" }));
                                     }}
@@ -1352,7 +1424,7 @@ export default function Live() {
                       </div>
 
                       <form
-                        className="mt-2 flex gap-2"
+                        className="mt-2.5 flex gap-2"
                         onSubmit={(e) => { e.preventDefault(); if (bRef.trim()) void loadRef(bRef.trim(), bTrans); }}
                       >
                         <div className="relative flex-1">
@@ -1592,7 +1664,7 @@ export default function Live() {
                   )}
                 </div>
               </div>
-            </Reveal>
+            </div>
           </div>
         </div>
       </section>
@@ -1600,7 +1672,7 @@ export default function Live() {
       {/* Give + contact */}
       <section className="bg-muted py-12">
         <div className="container mx-auto px-4 max-w-6xl">
-          <Reveal from="up">
+          <div>
             <div className="rounded-3xl bg-primary p-6 sm:p-8 text-white african-pattern relative overflow-hidden">
               <div className="flex flex-col md:flex-row md:items-center gap-5 justify-between">
                 <div>
@@ -1632,7 +1704,7 @@ export default function Live() {
                 </div>
               </div>
             </div>
-          </Reveal>
+          </div>
         </div>
       </section>
     </div>

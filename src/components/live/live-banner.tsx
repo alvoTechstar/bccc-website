@@ -6,16 +6,15 @@ import { summit } from "@/lib/site";
 
 /**
  * Site-wide "we are live" notice.
- * - Exact YouTube live (API key): "Live now — <title>"
- * - Dominion Summit week (date-based, no key needed): summit-on banner
- *   linking to /live where the live_stream embed auto-plays.
- * Renders nothing otherwise.
+ * Shows ONLY while YouTube confirms a live broadcast on the channel
+ * (needs VITE_YOUTUBE_API_KEY). Renders nothing otherwise — no
+ * date-based guessing, so a quiet week never shows a "join live" bar.
  */
 export default function LiveBanner() {
   const { isLive, title } = useLiveBroadcast();
   const summitStatus = getSummitStatus();
-  const showSummit = !isLive && summitStatus === "live";
-  if (!isLive && !showSummit) return null;
+  if (!isLive) return null;
+  const summitOn = summitStatus === "live";
 
   return (
     <div
@@ -31,7 +30,7 @@ export default function LiveBanner() {
             <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-white" />
           </span>
           <Radio size={15} />
-          {isLive ? <>Live now{title ? ` — ${title}` : ""}</> : <>{summit.name} {summit.year} is on — join live</>}
+          {summitOn ? <>{summit.name} {summit.year} is on — {title ?? "join live"}</> : <>Live now{title ? ` — ${title}` : ""}</>}
         </span>
         <Link href="/live">
           <span

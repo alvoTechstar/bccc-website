@@ -19,33 +19,7 @@ import { PostImage } from "@/components/blog/blog-image";
 import { Reveal, Counter } from "@/components/motion/reveal";
 import { staggerContainer, staggerDir } from "@/lib/animations";
 import { fallbackPhotos, photos, photoProps } from "@/lib/site";
-
-const ministries = [
-  {
-    title: "Praise & Worship",
-    description: "Spirit-filled worship that ushers you into God's presence.",
-    img: "https://images.unsplash.com/photo-1470225620780-dba8ba36b745?ixlib=rb-4.0.3&auto=format&fit=crop&w=900&q=80",
-    tag: "Sundays 9:00 AM",
-  },
-  {
-    title: "Media Ministry",
-    description: "Capturing God's work through photo, film, and livestream.",
-    img: "https://images.unsplash.com/photo-1492691527719-9d1e07e534b4?ixlib=rb-4.0.3&auto=format&fit=crop&w=900&q=80",
-    tag: "Serve weekly",
-  },
-  {
-    title: "Youth Ministry",
-    description: "Bold faith, real friendships, and purpose for the next generation.",
-    img: "https://images.unsplash.com/photo-1529156069898-49953e39b3ac?ixlib=rb-4.0.3&auto=format&fit=crop&w=900&q=80",
-    tag: "Sundays 7:45 AM",
-  },
-  {
-    title: "Outreach",
-    description: "Food, hope, and the Gospel — street to street, home to home.",
-    img: "https://images.unsplash.com/photo-1593113598332-cd288d649433?ixlib=rb-4.0.3&auto=format&fit=crop&w=900&q=80",
-    tag: "Monthly",
-  },
-];
+import { ministries } from "@/lib/ministries";
 
 export default function Home() {
   const { data: blogPosts = [], isLoading } = useQuery<BlogPost[]>({
@@ -94,15 +68,21 @@ export default function Home() {
           >
             {ministries.map((m, index) => (
               <motion.article
-                key={m.title}
+                key={m.slug}
                 variants={staggerDir(index)}
                 className="media-card group h-[440px]"
                 data-testid={`card-ministry-${index}`}
               >
-                <img src={m.img} alt={m.title} loading="lazy" className="absolute inset-0 h-full w-full object-cover" />
+                <img src={m.image} alt={m.title} loading="lazy" className="absolute inset-0 h-full w-full object-cover" />
                 <span className="absolute left-5 top-5 z-[2] rounded-full bg-white/15 border border-white/30 backdrop-blur px-3.5 py-1.5 text-[11px] font-black uppercase tracking-widest text-white">
-                  {m.tag}
+                  {m.meetingTime}
                 </span>
+                <Link
+                  href={`/ministries/${m.slug}`}
+                  aria-label={m.title}
+                  className="absolute inset-0 z-[1]"
+                  data-testid={`link-ministry-${index}`}
+                />
                 <span className="media-arrow absolute right-5 top-5 z-[2] flex h-11 w-11 items-center justify-center rounded-full bg-accent text-primary">
                   <ArrowUpRight size={20} />
                 </span>
@@ -111,8 +91,11 @@ export default function Home() {
                     {m.title}
                   </h3>
                   <p className="text-white/75 text-sm leading-relaxed" data-testid={`text-ministry-description-${index}`}>
-                    {m.description}
+                    {m.tagline}
                   </p>
+                  <span className="mt-2 inline-flex items-center gap-1 text-[13px] font-black text-accent">
+                    View ministry <ArrowRight size={14} />
+                  </span>
                 </div>
               </motion.article>
             ))}

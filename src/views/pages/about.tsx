@@ -57,7 +57,7 @@ export default function About() {
                     Our journey reflects God's faithfulness and the dedication of our members who have embraced the call to be disciples and disciple-makers. From our headquarters in Mawanga Kwa Budaa, we have expanded to serve communities in both urban and rural areas, adapting our ministry to meet the unique needs of each location.
                   </p>
                   <p data-testid="text-story-paragraph-3">
-                    Today, BCC Church stands as a beacon of hope, offering not just spiritual nourishment but also practical support to families, youth, and communities throughout Kenya.
+                    Today, BCCC Church stands as a beacon of hope, offering not just spiritual nourishment but also practical support to families, youth, and communities throughout Kenya.
                   </p>
                 </div>
               </Reveal>

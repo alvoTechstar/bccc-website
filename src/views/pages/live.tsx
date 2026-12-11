@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "wouter";
-import { Bold, BookOpen, CalendarDays, ChevronLeft, ChevronRight, Clock, Copy, Download, EyeOff, Heart, Italic, List, ListOrdered, MapPin, MessageCircle, NotebookPen, Pencil, Play, Radio, RefreshCw, Search, Trash2, Underline, Youtube } from "lucide-react";
+import { Bold, BookOpen, CalendarDays, ChevronLeft, ChevronRight, Clock, Copy, Download, Heart, Italic, List, ListOrdered, MapPin, MessageCircle, NotebookPen, Pencil, Play, Radio, Redo2, RefreshCw, Search, Trash2, Underline, Undo2, Youtube } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { PortalSelect } from "@/components/inputs/portal-select";
 import { Reveal } from "@/components/motion/reveal";
@@ -56,6 +56,45 @@ function loadNotes(): Note[] {
 function persistNotes(notes: Note[]) {
   try {
     localStorage.setItem(NOTES_KEY, JSON.stringify(notes));
+  } catch {
+    /* ignore */
+  }
+}
+
+/* Unsent draft — autosaved as you type so a refresh never loses notes. */
+const DRAFT_KEY = "bcc-live-note-draft-v2";
+
+interface NoteDraft {
+  title: string;
+  ref: string;
+  body: string;
+  editingId: string | null;
+  updatedAt: number;
+}
+
+function loadDraft(): NoteDraft | null {
+  try {
+    const raw = localStorage.getItem(DRAFT_KEY);
+    if (!raw) return null;
+    const d = JSON.parse(raw) as Partial<NoteDraft>;
+    if (d && (typeof d.title === "string" || typeof d.ref === "string" || typeof d.body === "string")) {
+      return {
+        title: typeof d.title === "string" ? d.title : "",
+        ref: typeof d.ref === "string" ? d.ref : "",
+        body: typeof d.body === "string" ? d.body : "",
+        editingId: typeof d.editingId === "string" ? d.editingId : null,
+        updatedAt: typeof d.updatedAt === "number" ? d.updatedAt : 0,
+      };
+    }
+  } catch {
+    /* ignore */
+  }
+  return null;
+}
+
+function clearDraft() {
+  try {
+    localStorage.removeItem(DRAFT_KEY);
   } catch {
     /* ignore */
   }
@@ -232,7 +271,10 @@ function parseReference(input: string): { bookId: number; chapter: number; verse
   for (const c of candidates) {
     if (norm === c.alias || norm.startsWith(`${c.alias} `)) {
       const rest = norm.slice(c.alias.length).trim();
-      const m = rest.match(/^(\d+)(?:\s*[:]\s*(\d+)(?:\s*[-–]\s*(\d+))?)?$/);
+      // Chapter[:Verse[-Verse]] — also tolerate a space instead of the
+      // colon ("john 3 16", "zab 23 1", "john 3.16") so it never falls
+      // through to keyword search and returns 0 results.
+      const m = rest.match(/^(\d+)(?:\s*[:\s]\s*(\d+)(?:\s*[-–]\s*(\d+))?)?$/);
       if (!m) return null;
       const book = BIBLE_BOOKS.find((b) => b.id === c.bookId)!;
       const chapter = Math.min(Math.max(parseInt(m[1], 10), 1), book.chapters);
@@ -283,6 +325,49 @@ interface BollsVerse {
   pk?: number;
   verse?: number;
   text?: string;
+}
+
+interface BibleSearchHit {
+  book: number;
+  chapter: number;
+  verse: number;
+  text: string;
+}
+
+interface BollsSearchResponse {
+  total?: number;
+  results?: { book?: number; chapter?: number; verse?: number; text?: string }[];
+}
+
+/** Keyword search ("peace", "upendo") — bolls.life full-text find, lexical match. */
+async function searchVerses(query: string, translation: string, limit = 20): Promise<{ hits: BibleSearchHit[]; total: number }> {
+  const slug = translation.toUpperCase();
+  const toHits = (data: BollsSearchResponse): BibleSearchHit[] =>
+    (Array.isArray(data.results) ? data.results : [])
+      .filter((r) => typeof r.book === "number" && typeof r.chapter === "number" && typeof r.verse === "number" && typeof r.text === "string")
+      .map((r) => ({
+        book: r.book as number,
+        chapter: r.chapter as number,
+        verse: r.verse as number,
+        text: stripHtml(r.text as string),
+      }));
+  const run = async (extra: string): Promise<BollsSearchResponse> => {
+    const res = await fetch(
+      `https://bolls.life/v2/find/${slug}?search=${encodeURIComponent(query)}${extra}&limit=${limit}&page=1`
+    );
+    if (!res.ok) throw new Error("Search isn't available for this version — try WEB or KJV.");
+    return (await res.json()) as BollsSearchResponse;
+  };
+  // Exact-phrase match first (predictable results)…
+  let data = await run("&match_whole=true");
+  let hits = toHits(data);
+  // …then fall back to similarity search so phrases like
+  // "the Lord is my shepherd" still return verses instead of 0 results.
+  if (hits.length === 0) {
+    data = await run("");
+    hits = toHits(data);
+  }
+  return { hits, total: typeof data.total === "number" ? data.total : hits.length };
 }
 
 /** Exact chapter load — works for every in-app translation. */
@@ -346,6 +431,15 @@ export default function Live() {
 
   useEffect(() => {
     setNotes(loadNotes());
+    // Restore an autosaved draft (unsent note) so typing is never lost.
+    const d = loadDraft();
+    if (d && (d.title || d.ref || d.body)) {
+      setNTitle(d.title);
+      setNRef(d.ref);
+      setNBody(d.body);
+      if (d.editingId) setEditingId(d.editingId);
+      toast({ title: "Unsent draft restored" });
+    }
   }, []);
 
   const saveNotes = (next: Note[]) => {
@@ -353,11 +447,113 @@ export default function Live() {
     persistNotes(next);
   };
 
+  /* Autosave + undo/redo for the note draft. */
+  const [draftState, setDraftState] = useState<"idle" | "saving" | "saved">("idle");
+
+  // Autosave the unsent draft (debounced) — a refresh never loses typing.
+  useEffect(() => {
+    if (!nTitle && !nRef && !nBody) {
+      setDraftState("idle");
+      return;
+    }
+    setDraftState("saving");
+    const t = setTimeout(() => {
+      try {
+        localStorage.setItem(
+          DRAFT_KEY,
+          JSON.stringify({ title: nTitle, ref: nRef, body: nBody, editingId, updatedAt: Date.now() } satisfies NoteDraft)
+        );
+      } catch {
+        /* ignore */
+      }
+      setDraftState("saved");
+    }, 800);
+    return () => clearTimeout(t);
+  }, [nTitle, nRef, nBody, editingId]);
+
+  // Undo/redo history — snapshots of the whole draft, keystrokes coalesced
+  // into ~1.2s runs so one undo steps back one burst of typing.
+  interface DraftSnap {
+    title: string;
+    ref: string;
+    body: string;
+  }
+  const pastRef = useRef<DraftSnap[]>([]);
+  const futureRef = useRef<DraftSnap[]>([]);
+  const lastPushRef = useRef(0);
+  const [, forceHist] = useState(0);
+
+  const snapDraft = (): DraftSnap => ({ title: nTitle, ref: nRef, body: nBody });
+
+  const pushHistory = (s: DraftSnap) => {
+    const top = pastRef.current[pastRef.current.length - 1];
+    if (top && top.title === s.title && top.ref === s.ref && top.body === s.body) return;
+    pastRef.current.push(s);
+    if (pastRef.current.length > 50) pastRef.current.shift();
+    futureRef.current = [];
+    lastPushRef.current = Date.now();
+  };
+
+  /** Route every draft keystroke through here to keep undo history. */
+  const handleDraftChange = (field: "title" | "ref" | "body", value: string) => {
+    const prev = snapDraft();
+    if (futureRef.current.length > 0) futureRef.current = [];
+    if (Date.now() - lastPushRef.current > 1200) pushHistory(prev);
+    if (field === "title") setNTitle(value);
+    else if (field === "ref") setNRef(value);
+    else setNBody(value);
+    forceHist((x) => x + 1);
+  };
+
+  const applySnap = (s: DraftSnap) => {
+    setNTitle(s.title);
+    setNRef(s.ref);
+    setNBody(s.body);
+  };
+
+  const undoDraft = () => {
+    const prev = pastRef.current.pop();
+    if (!prev) return;
+    futureRef.current.push(snapDraft());
+    applySnap(prev);
+    lastPushRef.current = 0;
+    forceHist((x) => x + 1);
+    requestAnimationFrame(() => noteRef.current?.focus());
+  };
+
+  const redoDraft = () => {
+    const next = futureRef.current.pop();
+    if (!next) return;
+    pastRef.current.push(snapDraft());
+    lastPushRef.current = Date.now();
+    applySnap(next);
+    forceHist((x) => x + 1);
+    requestAnimationFrame(() => noteRef.current?.focus());
+  };
+
+  const onDraftKeys = (e: React.KeyboardEvent) => {
+    if (!(e.ctrlKey || e.metaKey) || e.altKey) return;
+    const k = e.key.toLowerCase();
+    if (k === "z" && !e.shiftKey) {
+      e.preventDefault();
+      undoDraft();
+    } else if ((k === "z" && e.shiftKey) || k === "y") {
+      e.preventDefault();
+      redoDraft();
+    }
+  };
+
   const startNew = () => {
     setEditingId(null);
     setNTitle("");
     setNRef("");
     setNBody("");
+    clearDraft();
+    setDraftState("idle");
+    pastRef.current = [];
+    futureRef.current = [];
+    lastPushRef.current = 0;
+    forceHist((x) => x + 1);
   };
 
   const saveNote = () => {
@@ -392,6 +588,11 @@ export default function Live() {
     setNTitle(n.title);
     setNRef(n.ref);
     setNBody(n.body);
+    // Fresh editing session — undo starts from this note's saved text.
+    pastRef.current = [];
+    futureRef.current = [];
+    lastPushRef.current = 0;
+    forceHist((x) => x + 1);
   };
 
   const deleteNote = (id: string) => {
@@ -412,6 +613,8 @@ export default function Live() {
   const applyFormat = (kind: "bold" | "italic" | "underline" | "bullet" | "numbered") => {
     const el = noteRef.current;
     if (!el) return;
+    // Snapshot first so one undo reverses the whole formatting step.
+    pushHistory(snapDraft());
     const { selectionStart: s, selectionEnd: e, value } = el;
     const sel = value.slice(s, e) || "text";
     let replacement = sel;
@@ -456,6 +659,9 @@ export default function Live() {
   const [bLoading, setBLoading] = useState(false);
   const [bError, setBError] = useState<string | null>(null);
   const [bRef, setBRef] = useState("");
+  const [bSearch, setBSearch] = useState<BibleSearchHit[] | null>(null);
+  const [bSearching, setBSearching] = useState(false);
+  const [bSearchTotal, setBSearchTotal] = useState(0);
   const verseRefs = useRef<Map<number, HTMLParagraphElement>>(new Map());
 
   const activeVersion = BIBLE_VERSIONS.find((v) => v.id === bTrans) ?? BIBLE_VERSIONS[0];
@@ -463,6 +669,8 @@ export default function Live() {
 
   const loadChapter = async (bookId: number, chapter: number, translation: string, highlight: number[] = []) => {
     const version = BIBLE_VERSIONS.find((v) => v.id === translation);
+    // A fresh chapter replaces any keyword results.
+    setBSearch(null);
     // External versions (Maasai) open in YouVersion — just move the pickers.
     if (version?.external) {
       setBBook(bookId);
@@ -487,14 +695,30 @@ export default function Live() {
     }
   };
 
-  /** Free-text search: parse "Book Chapter[:Verse[-Verse]]", load + highlight. */
+  /** Free-text search: "John 3:16" loads + highlights the verse; any other words run a keyword search. */
   const loadRef = async (query: string, translation: string) => {
     const parsed = parseReference(query);
-    if (!parsed) {
-      setBError("Couldn't understand that reference — try e.g. John 3:16, Zaburi 23, or Yohane 1.");
+    if (parsed) {
+      await loadChapter(parsed.bookId, parsed.chapter, translation, parsed.verses);
       return;
     }
-    await loadChapter(parsed.bookId, parsed.chapter, translation, parsed.verses);
+    const q = query.trim();
+    if (q.length < 3) {
+      setBError("Type a reference (e.g. John 3:16) or at least 3 letters to search by keyword.");
+      return;
+    }
+    setBSearching(true);
+    setBError(null);
+    try {
+      const { hits, total } = await searchVerses(q, translation);
+      setBSearch(hits);
+      setBSearchTotal(total);
+      if (hits.length === 0) setBError(`No verses found for “${q}” — try different words.`);
+    } catch (e) {
+      setBError(e instanceof Error ? e.message : "Search failed — check your connection and try again.");
+    } finally {
+      setBSearching(false);
+    }
   };
 
   // Lazy-load the opening chapter the first time the Bible tab opens.
@@ -741,15 +965,66 @@ export default function Live() {
                       data-testid="video-live-player"
                     />
                   </div>
+                ) : !isConfigured ? (
+                  // No YouTube API key configured, so we can't auto-detect the
+                  // live broadcast. Embed the keyless channel live player instead:
+                  // YouTube plays the current stream here automatically while
+                  // we're live, and shows recent channel content otherwise.
+                  // A one-tap YouTube button covers embeds-blocked cases.
+                  <div>
+                    <div className="aspect-video w-full">
+                      <iframe
+                        key={youtubeLiveStreamEmbed}
+                        src={youtubeLiveStreamEmbed}
+                        title="BCC Church live stream"
+                        className="h-full w-full"
+                        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                        allowFullScreen
+                        data-testid="video-live-player-fallback"
+                      />
+                    </div>
+                    <div className="flex flex-col items-center gap-2 border-t border-white/10 bg-white/[0.03] px-6 py-4 text-center">
+                      <p className="text-xs text-white/60">
+                        {summitStatus === "live"
+                          ? `The ${summit.name} ${summit.year} stream plays above while we're live — if you don't see video, open it on YouTube.`
+                          : "The service plays above automatically when we're live — if you don't see video, open it on YouTube."}
+                      </p>
+                      <div className="flex flex-wrap justify-center gap-2">
+                        <a
+                          href={outUrl}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="inline-flex items-center gap-1.5 rounded-full bg-red-600 px-4 py-2 text-xs font-black text-white shadow-lg transition-transform hover:scale-105 hover:bg-red-500"
+                          data-testid="button-live-watch-youtube"
+                        >
+                          <Youtube size={14} /> Watch on YouTube
+                        </a>
+                        <button
+                          onClick={refresh}
+                          className="inline-flex items-center gap-1.5 rounded-full border border-white/25 px-4 py-2 text-xs font-bold text-white/80 hover:border-white/60 hover:text-white transition-colors"
+                          data-testid="button-live-refresh"
+                        >
+                          <RefreshCw size={14} /> Refresh
+                        </button>
+                      </div>
+                    </div>
+                  </div>
                 ) : (
                   <div className="flex aspect-video flex-col items-center justify-center gap-3 p-8 text-center" data-testid="slate-no-stream">
                     <p className="font-serif text-3xl sm:text-4xl font-black text-white">No Stream Available</p>
                     <p className="max-w-md text-sm sm:text-[15px] text-white/60 leading-relaxed">
                       The live stream will start when the service begins.
                     </p>
-                    <Button onClick={refresh} variant="outline" className="mt-2 rounded-full border-white/25 bg-transparent text-white/80 hover:bg-white/10 hover:text-white" data-testid="button-live-refresh">
-                      <RefreshCw size={15} className="mr-2" /> Refresh
-                    </Button>
+                    <div className="mt-2 flex flex-wrap items-center justify-center gap-2">
+                      <Button onClick={refresh} variant="outline" className="rounded-full border-white/25 bg-transparent text-white/80 hover:bg-white/10 hover:text-white" data-testid="button-live-refresh">
+                        <RefreshCw size={15} className="mr-2" /> Refresh
+                      </Button>
+                      <a href={outUrl} target="_blank" rel="noreferrer">
+                        <span className="inline-flex cursor-pointer items-center rounded-full bg-red-600 px-5 py-2 text-sm font-black text-white shadow-lg transition-transform hover:scale-105 hover:bg-red-500">
+                          <Youtube size={15} className="mr-2" /> Open YouTube
+                        </span>
+                      </a>
+                    </div>
                     {!isConfigured && (
                       <p className="text-[11px] uppercase tracking-[0.2em] text-white/35 font-bold">
                         Sundays 7:45 AM · 9:00 AM EAT
@@ -808,6 +1083,25 @@ export default function Live() {
                         ))}
                         <span className="mx-1 h-5 w-px bg-slate-200" />
                         <button
+                          onClick={undoDraft}
+                          disabled={pastRef.current.length === 0}
+                          title="Undo (Ctrl+Z)"
+                          aria-label="Undo"
+                          className="flex h-8 w-8 items-center justify-center rounded-full text-slate-500 hover:bg-accent/15 hover:text-primary transition-colors disabled:opacity-30 disabled:hover:bg-transparent disabled:hover:text-slate-500"
+                        >
+                          <Undo2 size={15} />
+                        </button>
+                        <button
+                          onClick={redoDraft}
+                          disabled={futureRef.current.length === 0}
+                          title="Redo (Ctrl+Y)"
+                          aria-label="Redo"
+                          className="flex h-8 w-8 items-center justify-center rounded-full text-slate-500 hover:bg-accent/15 hover:text-primary transition-colors disabled:opacity-30 disabled:hover:bg-transparent disabled:hover:text-slate-500"
+                        >
+                          <Redo2 size={15} />
+                        </button>
+                        <span className="mx-1 h-5 w-px bg-slate-200" />
+                        <button
                           onClick={startNew}
                           className="ml-auto rounded-full px-3 py-1.5 text-[11px] font-black uppercase tracking-widest text-slate-500 hover:text-primary"
                         >
@@ -827,7 +1121,8 @@ export default function Live() {
                       <div className="mt-3 grid grid-cols-2 gap-2">
                         <input
                           value={nTitle}
-                          onChange={(e) => setNTitle(e.target.value)}
+                          onChange={(e) => handleDraftChange("title", e.target.value)}
+                          onKeyDown={onDraftKeys}
                           placeholder="Title…"
                           aria-label="Note title"
                           className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm font-bold text-slate-800 placeholder:font-normal placeholder:text-slate-400 focus:border-accent focus:outline-none"
@@ -835,7 +1130,8 @@ export default function Live() {
                         />
                         <input
                           value={nRef}
-                          onChange={(e) => setNRef(e.target.value)}
+                          onChange={(e) => handleDraftChange("ref", e.target.value)}
+                          onKeyDown={onDraftKeys}
                           placeholder="Scripture…"
                           aria-label="Scripture reference"
                           className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm text-slate-800 placeholder:text-slate-400 focus:border-accent focus:outline-none"
@@ -846,7 +1142,8 @@ export default function Live() {
                       <textarea
                         ref={noteRef}
                         value={nBody}
-                        onChange={(e) => setNBody(e.target.value)}
+                        onChange={(e) => handleDraftChange("body", e.target.value)}
+                        onKeyDown={onDraftKeys}
                         rows={9}
                         placeholder="Take notes during the service…"
                         className="mt-2.5 w-full resize-y rounded-2xl border border-slate-200 bg-slate-50 p-4 text-[15px] leading-relaxed text-slate-800 placeholder:text-slate-400 focus:border-accent focus:outline-none"
@@ -862,7 +1159,14 @@ export default function Live() {
                         <NotebookPen size={16} className="mr-2" /> {editingId ? "Update Note" : "Save Note"}
                       </Button>
                       <p className="mt-2 text-center text-[11px] font-semibold text-slate-400">
-                        {draftWords} word{draftWords === 1 ? "" : "s"} · notes stay on this device
+                        {draftWords} word{draftWords === 1 ? "" : "s"} ·{" "}
+                        {draftState === "saved" ? (
+                          <span className="text-green-600">✓ Autosaved</span>
+                        ) : draftState === "saving" ? (
+                          "Saving…"
+                        ) : (
+                          "notes stay on this device"
+                        )}
                       </p>
 
                       {/* Saved notes */}
@@ -1056,7 +1360,7 @@ export default function Live() {
                           <input
                             value={bRef}
                             onChange={(e) => setBRef(e.target.value)}
-                            placeholder="John 3:16, Zaburi 23, Yohane 1…"
+                            placeholder="John 3:16, Zaburi 23… or words like “peace”"
                             className="w-full rounded-xl border border-slate-200 bg-slate-50 py-2.5 pl-10 pr-3 text-sm text-slate-800 placeholder:text-slate-400 focus:border-accent focus:outline-none"
                             data-testid="input-bible-ref"
                           />
@@ -1065,6 +1369,51 @@ export default function Live() {
                           Go
                         </Button>
                       </form>
+
+                      {bSearching && (
+                        <p className="mt-2 text-center text-[13px] font-semibold text-slate-500" data-testid="text-bible-searching">
+                          Searching verses…
+                        </p>
+                      )}
+
+                      {bSearch && !bSearching && (
+                        <div className="mt-2 overflow-hidden rounded-2xl border border-accent/30 bg-white" data-testid="panel-bible-search-results">
+                          <div className="flex items-center justify-between gap-2 bg-accent/10 px-3.5 py-2">
+                            <p className="text-[11px] font-black uppercase tracking-[0.18em] text-primary">
+                              {bSearch.length} result{bSearch.length === 1 ? "" : "s"}{bSearchTotal > bSearch.length ? ` of ${bSearchTotal}` : ""} — tap to open
+                            </p>
+                            <button
+                              onClick={() => setBSearch(null)}
+                              className="rounded-full px-2 py-0.5 text-[11px] font-black uppercase tracking-wider text-slate-400 hover:text-red-600"
+                              aria-label="Clear search results"
+                            >
+                              Clear
+                            </button>
+                          </div>
+                          {bSearch.length > 0 ? (
+                            <div className="max-h-[300px] space-y-1 overflow-y-auto p-2">
+                              {bSearch.map((h) => (
+                                <button
+                                  key={`${h.book}-${h.chapter}-${h.verse}`}
+                                  onClick={() => void loadChapter(h.book, h.chapter, bTrans, [h.verse])}
+                                  className="block w-full rounded-xl px-3 py-2 text-left transition-colors hover:bg-amber-50"
+                                >
+                                  <span className="text-[11px] font-black uppercase tracking-wider text-accent">
+                                    {bookLabel(h.book, bTrans)} {h.chapter}:{h.verse}
+                                  </span>
+                                  <span className="mt-0.5 line-clamp-2 block font-serif text-[14px] leading-relaxed text-slate-700">
+                                    {h.text}
+                                  </span>
+                                </button>
+                              ))}
+                            </div>
+                          ) : (
+                            <p className="px-4 py-3 text-center text-[13px] text-slate-500">
+                              No verses matched — try different words or a reference like John 3:16.
+                            </p>
+                          )}
+                        </div>
+                      )}
 
                       <div className="mt-3 min-h-[300px] rounded-2xl border border-accent/30 bg-amber-50/60 p-4" data-testid="text-bible-passage">
                         {bLoading ? (
